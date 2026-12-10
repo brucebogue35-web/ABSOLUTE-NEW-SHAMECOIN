@@ -1,0 +1,7 @@
+# Keep every file byte-for-byte identical on every computer, so the official release
+# fingerprints (CHECKSUMS.txt) and Bruce's signature stay valid after a git clone.
+*           text eol=lf
+*.bat       text eol=crlf
+*.png       binary
+*.jpg       binary
+*.zip       binary

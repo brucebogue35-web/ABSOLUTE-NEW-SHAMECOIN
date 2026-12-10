@@ -1,0 +1,26 @@
+# --- NEVER upload these: they hold your private keys and your blockchain copy ---
+wallets/
+*wallet*.json
+settings.json
+data/
+pool_data*/
+
+# --- Python / build leftovers ---
+__pycache__/
+*.pyc
+*.pyo
+*.so
+*.dll
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# --- local junk ---
+*.log
+*.zip
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

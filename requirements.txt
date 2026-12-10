@@ -1,0 +1,11 @@
+# SHAME COIN requirements
+#
+# The node, wallets, Wallet Manager window and dashboard use ONLY the Python standard library
+# (Python 3.10 or newer). The Wallet Manager window uses tkinter, which is included with the
+# python.org Windows installer.
+#
+# MINING IS GPU ONLY (OpenCL) and needs the two packages below:
+#     python -m pip install -r requirements.txt
+# INSTALL_GPU_SUPPORT.bat runs that command for you and then tests your GPU.
+pyopencl
+numpy
