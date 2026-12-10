@@ -1,0 +1,29 @@
+# SHAME COIN public release check - runs on GitHub for every push.
+# Confirms every file matches the official fingerprints (and Bruce Bogue's signature, if present)
+# and that SHAME COIN starts and computes SHAMEHASH correctly on Windows and Linux.
+name: verify
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Official release fingerprints
+        run: python shame.py release verify
+      - name: SHAMEHASH known-answer check
+        run: python -c "from shamecoin.shamehash import shamehash; assert shamehash(b'').hex() == 'ffa215bd700efa7f95042fe45b31a81a18e2e527e3c9caebab3ea78e0b599fbe'; print('SHAMEHASH OK')"
+      - name: Locked developer address and genesis
+        run: python -c "from shamecoin import params; from shamecoin.core import make_genesis; g = make_genesis(params.MAINNET); assert g.hash == params.MAINNET_GENESIS_HASH and g.txs[0].to == params.DEVELOPER_ADDRESS == 'Sf8wfXeRfLgB6yEXnAEFP94QDDgi22WFuS'; print('Genesis + developer address OK')"
+      - name: Command line starts
+        run: python shame.py --help
