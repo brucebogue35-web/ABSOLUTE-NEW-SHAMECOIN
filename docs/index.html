@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHAME COIN</title>
+<meta name="description" content="SHAME COIN: a new GPU-mined proof-of-work cryptocurrency using the SHAMEHASH algorithm, created by Bruce Bogue.">
+<meta property="og:title" content="SHAME COIN">
+<meta property="og:description" content="A new GPU-mined cryptocurrency using the SHAMEHASH algorithm, created by Bruce Bogue. Free, open source, verifiable downloads.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{SITE_URL}}/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ff4fa3'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-weight='900' font-family='Arial' fill='white'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: a confident coin launch, honest and exact about every figure
+   IDEA   the mint's launch poster for a new coin, with the coin's own machinery shown
+   PICTURE one large milled SHAME coin floating over the 64 x 64 SHAMEHASH scratchpad, a lit path of cell reads
+   COLOUR plum-black ground, coin magenta #ff4fa3, soft pink #ffb3d9, one cyan accent #3cc4e8
+   TYPE   Unbounded (display) + Inter (text), JetBrains Mono only for addresses and commands
+   LAYOUT laptop: title and actions left over the scratchpad, coin right; phone: title, coin, actions */
+:root{color-scheme:dark;--bg:#140a12;--bg2:#1d0f1a;--panel:#26131f;--line:#43213a;--ink:#f7eaf2;--ink2:#cfb0c3;--ink3:#9a7a8e;--mag:#ff4fa3;--pink:#ffb3d9;--deep:#8c1257;--cyan:#3cc4e8;--good:#43d99a;--warn:#ffb547}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--pink)}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:14px}
+h3{font-size:18px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--ink2);font-size:18px;max-width:62ch}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:800 17px Unbounded,sans-serif;color:var(--ink);text-decoration:none}
+.links{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto}
+.links a{color:var(--ink2);text-decoration:none;font-weight:500;font-size:15px}
+.links a:hover{color:var(--ink)}
+/* hero */
+.hero{position:relative;background:radial-gradient(900px 520px at 78% 40%,#3d0f2e 0%,transparent 70%),var(--bg);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;min-height:min(78svh,720px)}
+.hero h1{font-size:clamp(46px,7.4vw,96px);margin:10px 0 18px;background:linear-gradient(180deg,#fff 30%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--bg2)}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--good)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--panel);cursor:pointer;font-size:16px}
+.btn.main{background:var(--mag);border-color:var(--mag);color:#2a0418}
+.btn:hover{filter:brightness(1.1)}
+.btn:focus-visible,.copy:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.fig{position:relative;aspect-ratio:1/1;max-height:640px;width:100%}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.figcap{font-size:13px;color:var(--ink3);margin-top:6px;text-align:center}
+/* facts */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
+.fact{background:var(--bg2);padding:24px max(2vw,16px)}
+.fact b{display:block;font:800 clamp(24px,2.6vw,34px)/1.1 Unbounded,sans-serif;color:var(--ink);white-space:nowrap}
+.fact span{color:var(--ink2);font-size:15px}
+/* mining */
+.mine{background:var(--bg2)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:28px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+ol.steps{counter-reset:s;list-style:none;margin:16px 0 0;padding:0;display:grid;gap:14px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+ol.steps li::before{content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--mag);color:#2a0418;font:800 15px Unbounded,sans-serif}
+.cmd{display:flex;gap:8px;align-items:stretch;margin-top:8px;background:#0e060c;border:1px solid var(--line);border-radius:10px}
+.cmd pre{margin:0;padding:10px 12px;overflow-x:auto;flex:1;font:14px/1.5 "JetBrains Mono",monospace;color:var(--pink)}
+.wrapcmd pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.copy{flex:none;border:0;border-left:1px solid var(--line);background:none;color:var(--ink2);font:600 13px Inter,sans-serif;padding:0 14px;cursor:pointer;min-width:64px;border-radius:0 10px 10px 0}
+.copy:hover{color:var(--ink);background:var(--panel)}
+.heat{display:grid;gap:8px;margin-top:14px}
+.heat div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:10px 12px;border-radius:10px;background:#0e060c;border-left:4px solid var(--c)}
+.heat b{white-space:nowrap}
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink2);font-weight:600;width:34%}
+td.n{font-variant-numeric:tabular-nums}
+/* fee */
+.feebar{display:flex;height:22px;border-radius:999px;overflow:hidden;background:var(--panel);border:1px solid var(--line);margin:14px 0 8px}
+.feebar i{display:block;height:100%}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start;margin-top:22px}
+/* hash explainer */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+.flow .card{padding:20px}
+.flow svg{width:100%;height:84px;display:block;margin-bottom:12px}
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:24px}
+.road ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.road li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px}
+.road li::before{content:"";width:14px;height:14px;margin-top:5px;border-radius:50%;border:2px solid var(--c);background:var(--f,transparent)}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:700;font-size:17px;list-style-position:outside}
+details p{margin-top:10px;color:var(--ink2)}
+.fixes{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;color:var(--ink2)}
+.fixes b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px;margin-top:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.stat span{display:block;color:var(--ink2);font-size:14px}
+.stat b{display:block;font:800 clamp(24px,2.6vw,32px)/1.15 Unbounded,sans-serif;margin:6px 0 4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat small{color:var(--ink3);font-size:13px}
+.checks,.flags{margin:12px 0 0;padding-left:20px;display:grid;gap:8px}
+.checks li::marker{content:"✓  ";color:var(--good);font-weight:700}
+.flags li::marker{color:#ff8a5c}
+#ghbox{margin:10px 0 4px}
+.warn{border:1px solid #6a3b1d;background:#24150c;border-radius:14px;padding:18px 20px;color:#f3d7bd}
+.join{background:linear-gradient(135deg,#5c0f3d,#2b0c22);border-top:1px solid var(--line)}
+.join .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--ink3);font-size:14px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.note{font-size:13px;color:var(--ink3)}
+@media(max-width:900px){.hero .wrap,.split,.join .wrap{grid-template-columns:minmax(0,1fr)}.fig{max-width:520px;margin:0 auto}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.cols,.road{grid-template-columns:minmax(0,1fr)}.links{display:none}.hero .wrap{min-height:0}}
+@media(max-width:600px){.flow{grid-template-columns:minmax(0,1fr)}th{width:42%}th,td{padding:9px 6px}table{font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#ff4fa3"/><text x="32" y="44" text-anchor="middle" font-size="32" font-weight="900" font-family="Unbounded,Arial" fill="#fff">S</text></svg>SHAME COIN</a>
+  <div class="links"><a href="#stats">Stats</a><a href="/explorer">Explorer</a><a href="/pool">Pool</a><a href="/miners">Miners</a><a href="#mine">Set up</a><a href="#download">Download</a><a href="#specs">Specs</a><a href="#fees">Fees</a><a href="#shamehash">SHAMEHASH</a><a href="#verify">Verify</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a></div>
+</div></nav>
+
+<header class="hero band" id="top"><div class="wrap">
+  <div>
+    <span class="tag"><i></i>GPU-mined · proof of work · v4.0.1</span>
+    <h1>SHAME COIN</h1>
+    <p class="lead">A new cryptocurrency on its own blockchain, secured by <b>SHAMEHASH</b>, a memory-hard proof-of-work algorithm built for graphics cards. Created and developed by Bruce Bogue in Auckland, New Zealand.</p>
+    <div class="cta"><a class="btn main" href="#mine">Set up the miner</a><a class="btn" href="#download">Download</a><a class="btn" href="/explorer">Block explorer</a><a class="btn" href="#specs">Coin specs</a></div>
+  </div>
+  <div>
+    <div class="fig"><svg id="hero" role="img" aria-label="The SHAME COIN coin above the SHAMEHASH scratchpad grid of 4,096 cells, with a path of cell reads"></svg></div>
+    <div class="figcap">Each SHAMEHASH hash makes 1,024 reads and rewrites across a 4,096-cell scratchpad (drawn as the grid).</div>
+  </div>
+</div></header>
+
+<section class="facts" aria-label="Key figures">
+  <div class="fact"><b>900T</b><span>900,000,000,000,000 SHAME maximum supply</span></div>
+  <div class="fact"><b>2 years</b><span>the block reward halves every 2 years</span></div>
+  <div class="fact"><b>30 s</b><span>target time between blocks</span></div>
+  <div class="fact"><b>GPU</b><span>official miner is GPU-only (OpenCL)</span></div>
+</section>
+
+<section class="band mine" id="stats"><div class="wrap">
+  <h2>Live stats</h2>
+  <p class="lead">Real numbers, refreshed automatically: this site's visitors, the official GitHub repository, and the SHAME COIN network as seen by Bruce's node.</p>
+  <div class="stats" id="statgrid">
+    <div class="stat"><span>Site views</span><b id="s_views">–</b><small id="s_views_n">total</small></div>
+    <div class="stat"><span>Visitors today</span><b id="s_today">–</b><small id="s_week">last 7 days: –</small></div>
+    <div class="stat"><span>Downloads</span><b id="s_dl">–</b><small>signed release files, from GitHub</small></div>
+    <div class="stat"><span>GitHub stars</span><b id="s_stars">–</b><small id="s_forks">forks: –</small></div>
+    <div class="stat"><span>Block height</span><b id="s_height">–</b><small id="s_net">SHAME COIN network</small></div>
+    <div class="stat"><span>Network hashrate</span><b id="s_hash">–</b><small>estimate from the last 30 blocks</small></div>
+    <div class="stat"><span>Connected nodes</span><b id="s_nodes">–</b><small>linked to Bruce's node right now</small></div>
+  </div>
+  <p class="note" id="s_note" style="margin-top:12px">Live stats appear when this site is served by the SHAME COIN website server.</p>
+</div></section>
+
+<section class="band" id="mine"><div class="wrap">
+  <h2>Set up the miner from GitHub</h2>
+  <p class="lead">There's nothing to compile. SHAME COIN is ready to run as soon as you download it. Setup takes a few clicks on Windows, and the miner checks your graphics card before it starts.</p>
+  <div class="cols">
+    <div class="card">
+      <h3>Windows: 7 steps</h3>
+      <ol class="steps">
+        <li><div><b>Install Python.</b> Download it free from <b>python.org</b> and run the installer. On the first screen, tick <b>"Add python.exe to PATH"</b>.</div></li>
+        <li><div><b>Download SHAME COIN.</b> On the official GitHub page, open <b>Releases</b> and download the newest <code>SHAMECOIN_…_public_signed.zip</code>. (<a href="#download">How to spot the official page</a>.)</div></li>
+        <li><div><b>Unzip it.</b> Right-click the ZIP, choose <b>Extract All</b>, and open the folder.</div></li>
+        <li><div><b>Check it's genuine.</b> Double-click <code>VERIFY_RELEASE.bat</code>. It should say <b>OFFICIAL RELEASE</b>.</div></li>
+        <li><div><b>Set up your graphics card.</b> Double-click <code>INSTALL_GPU_SUPPORT.bat</code> and wait. It should finish with <b>READY</b> and <b>GPU self-test passed</b>.</div></li>
+        <li><div><b>Make your wallet.</b> Double-click <code>1_WALLET_MANAGER.bat</code>, click <b>Create new address</b>, pick where to save it and choose a password (5 characters or more). Keep a backup copy of that file.</div></li>
+        <li><div><b>Start mining.</b> Double-click <code>3_START_NODE_AND_GPU_MINE.bat</code>. Your mining dashboard opens in the browser, where you can see your speed, your GPU temperature and the blocks you find, with <b>START</b> and <b>STOP</b> buttons. It joins the SHAME COIN network by itself, using the official node list on this website, so there's nothing to type. <b>Or</b>, for smaller but steadier payouts, double-click <code>8_MINE_ON_POOL.bat</code> to mine on the <a href="/pool">official pool</a> instead.</div></li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Linux (Ubuntu 24.04)</h3>
+      <p>Download the ZIP from the official GitHub page and unzip it. Then open a terminal and paste these in order, restarting the PC after the second box.</p>
+      <ol class="steps">
+        <li><div><b>Basics</b><div class="cmd"><pre>sudo apt install -y python3 python3-venv python3-tk git</pre><button class="copy" type="button">Copy</button></div></div></li>
+        <li><div><b>Graphics driver</b><div class="cmd"><pre>sudo ubuntu-drivers install
+sudo apt install -y ocl-icd-libopencl1 clinfo</pre><button class="copy" type="button">Copy</button></div></div></li>
+        <li><div><b>Verify and set up</b> (inside the unzipped SHAMECOIN folder)<div class="cmd"><pre>python3 shame.py release verify
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+python -m pip install -r requirements.txt
+python shame.py gpu-detect --selftest</pre><button class="copy" type="button">Copy</button></div></div></li>
+        <li><div><b>Wallet, then mine</b><div class="cmd"><pre>python shame.py wallet-manager --text
+python shame.py node --open --mine</pre><button class="copy" type="button">Copy</button></div></div></li>
+      </ol>
+      <h3 style="margin-top:20px">If something goes wrong</h3>
+      <ul class="fixes">
+        <li><b>"python is not recognized"</b>: reinstall Python and tick "Add python.exe to PATH".</li>
+        <li><b>"GPU not ready"</b>: update your NVIDIA graphics driver, then run <code>INSTALL_GPU_SUPPORT.bat</code> again.</li>
+        <li><b>"GPU self-test FAILED"</b>: don't mine with that card. Report it on GitHub with the message shown.</li>
+        <li><b>The verify check doesn't say OFFICIAL RELEASE</b>: delete that copy and download again from the official page.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cols">
+    <div class="card">
+      <h3>Heat guard, built in</h3>
+      <p>Reads your card's temperature through <code>nvidia-smi</code> every 5 seconds.</p>
+      <div class="heat">
+        <div style="--c:var(--good)"><b>Under 90°C</b><span>Mines at your chosen intensity (100% by default).</span></div>
+        <div style="--c:var(--warn)"><b>90°C and up</b><span>Reduces intensity by 10% every 5 seconds, down to 25%.</span></div>
+        <div style="--c:#ff5d6c"><b>93°C and up</b><span>Emergency pause until the card cools to 87°C.</span></div>
+        <div style="--c:var(--cyan)"><b>87°C or less</b><span>Climbs back to your chosen intensity, 5% at a time.</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Get the miner</h3>
+      <p>The miner, node and wallet come together in one download from the official SHAME COIN repository on GitHub. See <a href="#download">Download from the official source</a> for where to find it and how to check it's genuine.</p>
+      <h3 style="margin-top:18px">What you need</h3>
+      <p>An OpenCL graphics card with an up-to-date driver (NVIDIA drivers include OpenCL), Python 3.10 or newer, and about 256 KiB of GPU memory per nonce in a batch. The batch size is picked automatically and stays within half your VRAM.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band mine" id="download"><div class="wrap">
+  <h2>Download from the official source</h2>
+  <p class="lead">SHAME COIN is free. There is one official source: Bruce Bogue's repository on GitHub, <b>brucebogue35-web/MAIN-ShameCoin-v3.0.0</b>. Every official copy is signed with the developer's key, so you can prove it's genuine before you mine.</p>
+  <div class="cols">
+    <div class="card">
+      <h3>Where to get it</h3>
+      <div id="ghbox"></div>
+      <ol class="steps">
+        <li><div><b>Open the official repository</b> using the link on this site. Don't use links sent in messages, posts or ads.</div></li>
+        <li><div><b>Check you're in the right place:</b> the repository is <b>MAIN-ShameCoin-v3.0.0</b>, owned by Bruce Bogue's GitHub account <b>brucebogue35-web</b> (the same one this site links to), and its README names the developer address <code>Sf8w…WFuS</code>.</div></li>
+        <li><div><b>Download:</b> open <b>Releases</b> on the repository page and download the newest signed package, for example <code>SHAMECOIN_v4.0.1_public_signed.zip</code>. The green <b>Code → Download ZIP</b> button also gives you the official files.</div></li>
+        <li><div><b>Unzip it</b> anywhere you like, for example your Documents folder.</div></li>
+        <li><div><b>Verify it:</b> double-click <code>VERIFY_RELEASE.bat</code> (Windows) or run <code>python3 shame.py release verify</code> (Linux).</div></li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>What a genuine copy looks like</h3>
+      <ul class="checks">
+        <li>The folder contains <code>CHECKSUMS.txt</code> and <code>RELEASE_SIGNATURE.json</code>.</li>
+        <li>It's Python files, <code>.bat</code> launchers and documents only. <b>SHAME COIN ships no .exe files.</b></li>
+        <li><code>shamecoin/params.py</code> lists the developer address <code>Sf8wfXeRfLgB6yEXnAEFP94QDDgi22WFuS</code>.</li>
+        <li>When the node starts, it shows the genesis block <code>007e4f77…2075ae</code> and the same developer address.</li>
+        <li>On GitHub, the repository's <b>Actions</b> tab shows a green tick for the <b>verify</b> check.</li>
+      </ul>
+      <p style="margin-top:14px"><b>The verify message you must see</b> (the file count depends on the package):</p>
+      <div class="cmd wrapcmd"><pre>OFFICIAL RELEASE: all 44 files match and are signed by the developer Sf8wfXeRfLgB6yEXnAEFP94QDDgi22WFuS</pre><button class="copy" type="button">Copy</button></div>
+    </div>
+  </div>
+  <div class="warn" style="margin-top:24px">
+    <b>Don't use a copy if any of these happen:</b>
+    <ul class="flags">
+      <li>Verify says <b>NOT AN UNMODIFIED RELEASE</b>, <b>SIGNATURE INVALID</b>, or names files as <b>MODIFIED</b> or <b>MISSING</b>.</li>
+      <li>Verify says <b>not signed yet</b> on a copy that claims to be an official release.</li>
+      <li>The node stops with <b>"This copy of SHAME COIN has been modified"</b>.</li>
+      <li>It shows a developer address other than <code>Sf8wfXeRfLgB6yEXnAEFP94QDDgi22WFuS</code>.</li>
+      <li>It includes an <code>.exe</code>, or anything asks for your wallet file, password or private key to "activate" or "install" it.</li>
+      <li>It came from a look-alike name (such as SHAMEC0IN or SHAME-COIN-PRO), a file-sharing site, or a link someone messaged you.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" id="specs"><div class="wrap">
+  <h2>Coin specifications</h2>
+  <p class="lead">Every figure below is a consensus rule in the released code. Changing any of them creates a different, incompatible network.</p>
+  <div class="scroll" style="margin-top:20px"><table>
+    <tr><th>Name / ticker</th><td>SHAME COIN / SHAME</td></tr>
+    <tr><th>Algorithm</th><td>SHAMEHASH v1 (BLAKE2b, SHAKE256 and SHA3-256, 256 KiB memory-hard scratchpad)</td></tr>
+    <tr><th>Maximum supply</th><td class="n">900,000,000,000,000 SHAME (hard cap)</td></tr>
+    <tr><th>Halving</th><td class="n">Every 2 years (2,103,840 blocks); each 2 years mints half of what is left</td></tr>
+    <tr><th>Block reward</th><td class="n">213,894,592.74469541 SHAME at launch, then halved every 2 years</td></tr>
+    <tr><th>Owner and developer</th><td>Bruce Bogue</td></tr>
+    <tr><th>Rewarded blocks</th><td class="n">115,711,200 (55 halvings, about 110 years at 30-second blocks); transaction fees only after that</td></tr>
+    <tr><th>Target block time</th><td class="n">30 seconds</td></tr>
+    <tr><th>Difficulty</th><td>LWMA, recalculated every block from the last 60 blocks</td></tr>
+    <tr><th>Premine</th><td>None. Every coin is mined.</td></tr>
+    <tr><th>Smallest unit</th><td class="n">1 blush = 0.00000001 SHAME</td></tr>
+    <tr><th>Mined coins spendable after</th><td class="n">10 blocks</td></tr>
+    <tr><th>Minimum transaction fee</th><td class="n">1,000 blush (0.00001 SHAME)</td></tr>
+    <tr><th>Signatures / addresses</th><td>Ed25519; Base58Check addresses beginning with S</td></tr>
+    <tr><th>Network port</th><td class="n">19420</td></tr>
+    <tr><th>Official node list</th><td><a href="https://bdude.tail08d105.ts.net/seeds.json">seeds.json</a> on the official website (new nodes read it automatically)</td></tr>
+    <tr><th>Mainnet genesis block</th><td><code>007e4f776a3c5d1d04b802d98a16f34ac4398b6e24a6960b2ede313b86c71851</code></td></tr>
+  </table></div>
+</div></section>
+
+<section class="band mine" id="fees"><div class="wrap">
+  <h2>The developer fee, in the open</h2>
+  <div class="split">
+    <div>
+      <p class="lead">SHAME COIN funds its developer through a small fee written into the consensus rules, so every miner can see exactly what it is and every node enforces it.</p>
+      <ul>
+        <li><b>19,050 SHAME every 120 blocks</b> (about once an hour), taken from that block's reward. The miner gets the rest.</li>
+        <li><b>Every network (transaction) fee</b> also goes to the developer, forever. Nodes save them up and pay them out once an hour, together with the developer fee.</li>
+        <li>Both are paid to one address, owned by Bruce Bogue, in one payment every hour.</li>
+        <li>The 19,050 comes out of the block reward, so the 900,000,000,000,000 SHAME cap still holds.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Share of block rewards</h3>
+      <div class="feebar" role="img" aria-label="In the first 2 years miners receive over 99.9999 percent of block rewards, the developer under 0.0001 percent"><i style="width:99.9999%;background:var(--mag)"></i><i style="width:.0001%;min-width:3px;background:var(--warn)"></i></div>
+      <p>In the first 2 years, <b>over 99.9999%</b> to miners and <b>0.0000742%</b> to the developer: 19,050 out of every 25,667,351,129 SHAME (120 blocks). The developer share grows as the reward halves. Network fees are separate.</p>
+      <p class="note">Developer address, locked into the genesis block:</p>
+      <div class="cmd"><pre>Sf8wfXeRfLgB6yEXnAEFP94QDDgi22WFuS</pre><button class="copy" type="button">Copy</button></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="shamehash"><div class="wrap">
+  <h2>How SHAMEHASH works</h2>
+  <p class="lead">Each hash needs its own 256 KiB scratchpad, read in an order nobody can predict and rewritten as it goes. That makes it a natural fit for GPUs, which give thousands of nonces a scratchpad each.</p>
+  <div class="flow">
+    <div class="card"><svg viewBox="0 0 200 84" aria-hidden="true"><rect x="10" y="22" width="80" height="40" rx="8" fill="#43213a"/><text x="50" y="47" text-anchor="middle" fill="#f7eaf2" font-size="13" font-family="Inter">header</text><path d="M96 42h34" stroke="#ff4fa3" stroke-width="3"/><circle cx="160" cy="42" r="26" fill="#ff4fa3"/><text x="160" y="47" text-anchor="middle" fill="#2a0418" font-size="12" font-weight="700" font-family="Inter">seed</text></svg><h3>1. Seed</h3><p>BLAKE2b-512 of the block header, personalised "SHAMEHASH.Bogue1".</p></div>
+    <div class="card"><svg viewBox="0 0 200 84" aria-hidden="true" id="padmini"></svg><h3>2. Scratchpad</h3><p>SHAKE256 expands the seed into 4,096 cells of 64 bytes: 256 KiB.</p></div>
+    <div class="card"><svg viewBox="0 0 200 84" aria-hidden="true"><path d="M20 64 C50 10, 80 74, 110 26 S170 60, 184 18" fill="none" stroke="#3cc4e8" stroke-width="3"/><g fill="#ff4fa3"><circle cx="20" cy="64" r="6"/><circle cx="68" cy="44" r="6"/><circle cx="110" cy="26" r="6"/><circle cx="150" cy="52" r="6"/><circle cx="184" cy="18" r="6"/></g></svg><h3>3. 1,024 rounds</h3><p>Each round picks a cell from the current state, mixes it in with BLAKE2b and writes the result back.</p></div>
+    <div class="card"><svg viewBox="0 0 200 84" aria-hidden="true"><rect x="20" y="18" width="160" height="48" rx="10" fill="#26131f" stroke="#ff4fa3" stroke-width="2"/><text x="100" y="47" text-anchor="middle" fill="#ffb3d9" font-size="13" font-family="JetBrains Mono,monospace">hash ≤ target</text></svg><h3>4. Result</h3><p>SHA3-256 of the final state. If it's at or below the target, the block is found.</p></div>
+  </div>
+</div></section>
+
+<section class="band mine" id="verify"><div class="wrap">
+  <div class="split">
+    <div>
+      <h2>Make sure your copy is official</h2>
+      <p class="lead">Every release ships a SHA-256 fingerprint of each file, signed with the private key of the developer address. Only Bruce Bogue holds that key.</p>
+      <ol class="steps">
+        <li><div>Run <code>VERIFY_RELEASE.bat</code>, or <code>python shame.py release verify</code>.</div></li>
+        <li><div>It must report <b>OFFICIAL RELEASE: all files match and are signed by the developer</b>.</div></li>
+        <li><div>Anything edited or missing is named. Don't mine with a copy that fails.</div></li>
+      </ol>
+      <p>The one official SHAME COIN website is <a href="https://bdude.tail08d105.ts.net/"><b>bdude.tail08d105.ts.net</b></a>. Any other site claiming to be SHAME COIN is not run by Bruce Bogue.</p>
+    </div>
+    <div class="card">
+      <h3>Why an edited copy can't take the fees</h3>
+      <p>The developer address is written into the genesis block. Change it and the genesis block changes, so the node refuses to start on mainnet. Even with that check removed, an edited copy is a separate network: real SHAME COIN nodes compare the genesis block before syncing and never connect to it.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="roadmap"><div class="wrap">
+  <h2>Where SHAME COIN is today</h2>
+  <p class="lead">An honest status. SHAME COIN is new and experimental, and these lists say exactly what has and hasn't been done.</p>
+  <div class="road">
+    <div class="card" style="--c:var(--good)"><h3>Done</h3><ul style="--f:var(--good)">
+      <li>Own blockchain, genesis block and SHAMEHASH algorithm</li>
+      <li>Full node with live dashboard, Start / Stop and peer-to-peer sync</li>
+      <li>OpenCL GPU miner with detection, self-test, intensity control and heat guard</li>
+      <li>Wallet Manager with password-protected wallets</li>
+      <li>Developer address locked into genesis; signed, verifiable releases</li>
+      <li>Official node list on this website, so new nodes find the network</li>
+      <li>Official mining pool (stratum, PPLNS payouts) with a <a href="/pool">live pool page</a></li>
+      <li><a href="/explorer">Block explorer</a>: every block, transaction and address, live from the node</li>
+      <li>101 automated tests passing on Linux (Python 3.13); GitHub runs the coin tests on Windows and Ubuntu with every upload</li>
+    </ul></div>
+    <div class="card" style="--c:var(--warn)"><h3>Next</h3><ul>
+      <li>First GPU mining runs on real hardware and published hashrates</li>
+      <li>Official signed release on GitHub</li>
+      <li>Pool tested with real GPUs on Windows</li>
+      <li>More public nodes run by the community</li>
+      <li>Independent security audit</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section class="band mine" id="faq"><div class="wrap">
+  <h2>Questions</h2>
+  <details><summary>Can I buy or sell SHAME?</summary><p>Not yet. SHAME isn't listed on any exchange. The only way to get SHAME today is to mine it or be sent some.</p></details>
+  <details><summary>Is SHAME COIN an investment?</summary><p>No. SHAME COIN is a new, experimental, unaudited cryptocurrency. Nothing on this site is financial advice or a promise of value. Don't put in money you can't afford to lose.</p></details>
+  <details><summary>Can I mine on my CPU?</summary><p>The official software mines on the GPU only. Nodes still compute SHAMEHASH on the CPU to check each block, which is one hash per block and not mining.</p></details>
+  <details><summary>Which graphics cards work?</summary><p>Any GPU with OpenCL support and an up-to-date driver should work. Before mining, the software self-tests your card and refuses to mine if its results don't match the reference exactly. The miner is designed with the NVIDIA GeForce RTX 3050 in mind, and real-hardware results will be published here.</p></details>
+  <details><summary>Where do the coins go?</summary><p>To the wallet you create on your own PC. Your wallet file and password never leave your computer. Back the file up: if it's lost, the coins can't be recovered.</p></details>
+  <details><summary>How do I report a problem?</summary><p>Through the official GitHub repository: Issues for bugs, and private vulnerability reporting for anything security-related.</p></details>
+  <div class="warn" style="margin-top:24px"><b>Risk notice.</b> SHAME COIN is experimental software provided under the MIT licence without warranty. It hasn't had an independent security audit. Mining uses your graphics card at full load, which means power use and heat.</div>
+</div></section>
+
+<section class="join band"><div class="wrap">
+  <div>
+    <h2>Help put SHAME COIN on the map</h2>
+    <p class="lead">Mine it, run a public node so others can connect, report your GPU's results, and share the project. Developers, testers, and anyone interested in supporting SHAME COIN's development are welcome to get in touch with Bruce Bogue through the official GitHub repository.</p>
+  </div>
+  <div class="cta" style="margin-top:0"><a class="btn main" href="#mine">Start mining</a><a class="btn" href="#verify">Verify a copy</a></div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>SHAME COIN and SHAMEHASH © 2026 Bruce Bogue, Auckland, New Zealand. Open source under the MIT licence.</span>
+  <span>Figures from SHAME COIN v4.0.1 consensus rules. This site counts page views anonymously: no cookies, no stored IP addresses.</span>
+</div></footer>
+
+<script>
+{
+  /* Put the official repository address here, e.g. "https://github.com/your-username/SHAMECOIN".
+     Every download button on the page then points to it. */
+  let OFFICIAL_GITHUB = "https://github.com/brucebogue35-web/MAIN-ShameCoin-v3.0.0";
+  /* Optional free visitor counter for GitHub Pages: your GoatCounter code, e.g. "shamecoin"
+     (from https://shamecoin.goatcounter.com). Leave empty to skip. */
+  const GOATCOUNTER = "";
+  /* On free GitHub Pages hosting the address itself says whose repository this is:
+     https://USERNAME.github.io/SHAMECOIN/  ->  https://github.com/USERNAME/SHAMECOIN */
+  if (!OFFICIAL_GITHUB && /\.github\.io$/i.test(location.hostname)) {
+    const user = location.hostname.split(".")[0];
+    const repo = location.pathname.split("/").filter(Boolean)[0] || user + ".github.io";
+    OFFICIAL_GITHUB = "https://github.com/" + user + "/" + repo;
+  }
+  const box = document.getElementById("ghbox");
+  if (OFFICIAL_GITHUB) {
+    const a = document.createElement("a");
+    a.className = "btn main"; a.href = OFFICIAL_GITHUB; a.textContent = "Official repository on GitHub";
+    box.appendChild(a);
+    const u = document.createElement("p"); u.className = "note"; u.style.marginTop = "8px";
+    u.textContent = OFFICIAL_GITHUB; box.appendChild(u);
+    for (const b of document.querySelectorAll('a[href="#download"].btn')) b.href = OFFICIAL_GITHUB;
+  } else {
+    const p = document.createElement("p"); p.className = "note";
+    p.textContent = "The official repository link appears here once SHAME COIN is published on GitHub. Until then, official copies come directly from Bruce Bogue, and the verify check below still applies.";
+    box.appendChild(p);
+  }
+  /* copy buttons */
+  for (const b of document.querySelectorAll(".copy")) {
+    b.addEventListener("click", async () => {
+      const t = b.previousElementSibling.textContent;
+      try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; }
+      catch (e) { const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Selected"; }
+      setTimeout(() => (b.textContent = "Copy"), 1600);
+    });
+  }
+  /* live stats from the website server (only real numbers; "–" when not available) */
+  const nf = new Intl.NumberFormat();
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const fromServer = async () => {
+    let d;
+    try { const r = await fetch("/api/stats", { cache: "no-store" }); if (!r.ok) throw 0; d = await r.json(); }
+    catch (e) { return false; }
+    if (!d || !d.site) return false;
+    const s = d.site || {}, g = d.github || {}, n = d.network || {};
+    set("s_views", nf.format(s.total_views ?? 0));
+    set("s_views_n", "since " + (s.counting_since || "launch"));
+    set("s_today", nf.format(s.today_visitors ?? 0));
+    set("s_week", "last 7 days: " + nf.format(s.last_7_days_visitors ?? 0));
+    if (g.available && g.release_downloads !== undefined) {
+      set("s_dl", nf.format(g.release_downloads));
+      set("s_stars", nf.format(g.stars ?? 0));
+      set("s_forks", "forks: " + nf.format(g.forks ?? 0));
+    }
+    if (n.available) {
+      set("s_height", nf.format(n.height));
+      set("s_net", n.network === "mainnet" ? "SHAME COIN mainnet" : "network: " + n.network);
+      set("s_hash", nf.format(Math.round(n.network_hashrate_estimate)) + " H/s");
+      if (n.connected_nodes !== undefined) set("s_nodes", nf.format(n.connected_nodes));
+    }
+    const parts = ["Updated " + new Date(d.generated_at * 1000).toLocaleTimeString() + "."];
+    if (!g.available) parts.push("GitHub figures appear once the official repository is set.");
+    else if (g.fetched_at) parts.push("GitHub figures as of " + new Date(g.fetched_at * 1000).toLocaleTimeString() + ".");
+    if (!n.available) parts.push("Network figures appear while Bruce's node is running.");
+    set("s_note", parts.join(" "));
+    return true;
+  };
+  /* Static hosting (GitHub Pages): no server of ours, so read public figures directly. */
+  const hideTile = id => { const t = document.getElementById(id); if (t) t.closest(".stat").style.display = "none"; };
+  const fromGithub = async () => {
+    const m = OFFICIAL_GITHUB.match(/github\.com\/([^/]+)\/([^/#?]+)/);
+    const parts = [];
+    hideTile("s_height"); hideTile("s_hash"); hideTile("s_nodes");
+    if (m) {
+      const api = "https://api.github.com/repos/" + m[1] + "/" + m[2];
+      try {
+        const [repo, rel] = await Promise.all([fetch(api).then(r => { if (!r.ok) throw r.status; return r.json(); }),
+                                                fetch(api + "/releases?per_page=100").then(r => { if (!r.ok) throw r.status; return r.json(); })]);
+        const dls = rel.reduce((t, x) => t + (x.assets || []).reduce((u, a) => u + (a.download_count || 0), 0), 0);
+        set("s_dl", nf.format(dls));
+        set("s_stars", nf.format(repo.stargazers_count ?? 0));
+        set("s_forks", "forks: " + nf.format(repo.forks_count ?? 0));
+        parts.push("GitHub figures read live from github.com at " + new Date().toLocaleTimeString() + ".");
+      } catch (e) { parts.push("GitHub figures couldn't be loaded right now."); }
+    } else parts.push("GitHub figures appear once the official repository is set.");
+    if (GOATCOUNTER) {
+      try {
+        const r = await fetch("https://" + GOATCOUNTER + ".goatcounter.com/counter/TOTAL.json");
+        if (!r.ok) throw 0;
+        const c = await r.json();
+        set("s_views", String(c.count ?? "–"));
+        set("s_views_n", "total, counted by GoatCounter");
+      } catch (e) { parts.push("Visit count couldn't be loaded right now."); }
+      hideTile("s_today");
+    } else { hideTile("s_views"); hideTile("s_today"); }
+    parts.push("Block height, hashrate and connected nodes are shown on Bruce's self-hosted site.");
+    set("s_note", parts.join(" "));
+    return true;
+  };
+  const loadStats = async () => (await fromServer()) || (await fromGithub());
+  let ownServer = false;
+  fromServer().then(ok => {
+    ownServer = ok;
+    if (ok) setInterval(fromServer, 30000);
+    else {
+      fromGithub();
+      if (GOATCOUNTER) {                      /* count this visit with GoatCounter */
+        const sc = document.createElement("script");
+        sc.async = true; sc.src = "https://gc.zgo.at/count.js";
+        sc.dataset.goatcounter = "https://" + GOATCOUNTER + ".goatcounter.com/count";
+        document.body.appendChild(sc);
+      }
+    }
+  });
+
+  /* seeded random so the drawing is the same every visit */
+  let seed = 20261201;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+
+  /* small scratchpad tile in the explainer */
+  const mini = document.getElementById("padmini");
+  let m = "";
+  for (let y = 0; y < 6; y++) for (let x = 0; x < 20; x++) {
+    const lit = rnd() < .12;
+    m += `<rect x="${4 + x * 9.6}" y="${8 + y * 12}" width="8" height="10" rx="2" fill="${lit ? "#ff4fa3" : "#43213a"}"/>`;
+  }
+  mini.innerHTML = m;
+
+  /* hero picture: 64 x 64 scratchpad, lit read path, milled coin */
+  const svg = document.getElementById("hero");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const draw = () => {
+    const W = svg.clientWidth, H = svg.clientHeight;
+    if (!W || !H) return;
+    seed = 4096;
+    const N = 64, cell = Math.min(W, H) / N, ox = (W - cell * N) / 2, oy = (H - cell * N) / 2;
+    let g = `<defs><radialGradient id="cf" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffd6ea"/><stop offset=".45" stop-color="#ff4fa3"/><stop offset="1" stop-color="#7a0f4b"/></radialGradient>
+      <radialGradient id="glow"><stop offset="0" stop-color="#ff4fa3" stop-opacity=".55"/><stop offset="1" stop-color="#ff4fa3" stop-opacity="0"/></radialGradient></defs>`;
+    let cells = "";
+    const path = [];
+    for (let i = 0; i < 60; i++) path.push([Math.floor(rnd() * N), Math.floor(rnd() * N)]);
+    for (let y = 0; y < N; y += 1) for (let x = 0; x < N; x += 1) {
+      const d = Math.hypot(x - N / 2, y - N / 2) / (N / 2);
+      if (d > 1.02) continue;
+      const a = Math.max(0, .5 - d * .42) + rnd() * .08;
+      cells += `<rect x="${(ox + x * cell + .6).toFixed(1)}" y="${(oy + y * cell + .6).toFixed(1)}" width="${(cell - 1.2).toFixed(1)}" height="${(cell - 1.2).toFixed(1)}" fill="#6b2652" opacity="${a.toFixed(2)}"/>`;
+    }
+    g += `<g>${cells}</g>`;
+    const pts = path.map(([x, y]) => [ox + (x + .5) * cell, oy + (y + .5) * cell]).filter(([x, y]) => Math.hypot(x - W / 2, y - H / 2) < Math.min(W, H) * .48);
+    g += `<polyline points="${pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#3cc4e8" stroke-width="1.2" opacity=".55"/>`;
+    g += pts.map(([x, y]) => `<rect x="${(x - cell / 2 + .6).toFixed(1)}" y="${(y - cell / 2 + .6).toFixed(1)}" width="${(cell - 1.2).toFixed(1)}" height="${(cell - 1.2).toFixed(1)}" fill="#ff4fa3"/>`).join("");
+    const R = Math.min(W, H) * .29, cx = W / 2, cy = H / 2;
+    g += `<circle cx="${cx}" cy="${cy}" r="${R * 1.7}" fill="url(#glow)"/>`;
+    g += `<ellipse cx="${cx}" cy="${cy + R * 1.12}" rx="${R * .85}" ry="${R * .12}" fill="#000" opacity=".45"/>`;
+    g += `<g id="coin">`;
+    g += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#5a0b37"/>`;
+    let mill = "";
+    for (let i = 0; i < 120; i++) { const t = i / 120 * Math.PI * 2; mill += `<line x1="${(cx + Math.cos(t) * R * .94).toFixed(1)}" y1="${(cy + Math.sin(t) * R * .94).toFixed(1)}" x2="${(cx + Math.cos(t) * R).toFixed(1)}" y2="${(cy + Math.sin(t) * R).toFixed(1)}" stroke="#ff8fc4" stroke-width="1.4" opacity=".7"/>`; }
+    g += mill;
+    g += `<circle cx="${cx}" cy="${cy}" r="${R * .92}" fill="url(#cf)"/>`;
+    g += `<circle cx="${cx}" cy="${cy}" r="${R * .76}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="4 6"/>`;
+    g += `<text x="${cx}" y="${cy + R * .36}" text-anchor="middle" font-family="Unbounded,Arial" font-weight="800" font-size="${R * 1.05}" fill="#fff">S</text>`;
+    g += `<path d="M ${cx - R * .62} ${cy - R * .5} A ${R * .8} ${R * .8} 0 0 1 ${cx + R * .2} ${cy - R * .8}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${R * .05}" stroke-linecap="round"/>`;
+    g += `</g>`;
+    if (!reduce && pts.length) g += `<circle id="tok" r="${Math.max(3, cell * .6)}" fill="#3cc4e8"/>`;
+    svg.innerHTML = g;
+    if (!reduce && pts.length) {
+      const tok = svg.querySelector("#tok");
+      let i = 0, t0 = performance.now();
+      cancelAnimationFrame(window.__shameAnim);
+      const step = now => {
+        const k = Math.min(1, (now - t0) / 260), a = pts[i % pts.length], b = pts[(i + 1) % pts.length];
+        tok.setAttribute("cx", a[0] + (b[0] - a[0]) * k); tok.setAttribute("cy", a[1] + (b[1] - a[1]) * k);
+        if (k === 1) { i++; t0 = now; }
+        window.__shameAnim = requestAnimationFrame(step);
+      };
+      window.__shameAnim = requestAnimationFrame(step);
+    }
+  };
+  const heroObserver = new ResizeObserver(draw);
+  heroObserver.observe(svg);
+}
+</script>
+</body>
+</html>

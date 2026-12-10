@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0217">
+<title>SHAME COIN Dashboard</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+:root{
+  --bg:#0b0217; --line:rgba(255,255,255,.16); --line2:rgba(255,255,255,.08);
+  --ink:#fff7ff; --ink2:#efdcf5; --ink3:#cdb2d8;
+  --mag:#ff2bd6; --vio:#8a5cff; --cyan:#19e3ff; --lime:#b6ff3b; --orange:#ff9f1c; --red:#ff3b5c; --gold:#ffd23f;
+  --good:#3dffa0; --warn:#ffb547; --bad:#ff3b5c;
+  --glass:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015));   /* clear glass */
+  --pane:rgba(8,2,14,.16);   /* inner boxes: just enough to read on */
+  --r:16px; --gap:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+body{min-height:100vh;overflow-x:hidden;background:transparent}
+
+/* ================= SWIRLING STRIPES BACKGROUND =================
+   Spiral stripes in red, orange, green, blue, purple, teal green, dark purple, lawn green, fluorescent yellow
+   and red-orange, in three layers turning different ways.
+   PERFORMANCE: the miner shares this GPU. No blur, no backdrop-filter, no blend modes: each layer is drawn
+   once and only rotated (GPU-composited, no repaint). Eco mode, reduced motion and a hidden window stop it. */
+.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:#1a0630}
+.stripes{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  opacity:var(--o);will-change:transform;animation:spin var(--t) linear infinite}
+.stripes.ccw{animation-name:spinback}
+.stripes svg{display:block;width:100%;height:100%}
+@keyframes spinback{to{transform:rotate(-360deg)}}
+/* MINERS ON THE POOL: a list that rolls upward by itself (transform only, light on the GPU).
+   Hover or focus stops it; Eco mode and reduced motion stop it and let you scroll by hand. */
+.pmrow{display:grid;grid-template-columns:26px minmax(0,1fr) 84px 56px 30px 88px;gap:8px;white-space:nowrap;align-items:center;padding:5px 9px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.pmrow .r{text-align:right}.pmrow .a{display:flex;align-items:center;min-width:0;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.pmrow .a a{color:inherit;text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis}.pmrow .a .live,.pmrow .a .you{flex:none}.pmrow .a a:hover{text-decoration:underline}
+.pmhead{flex:none;font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink3);border-bottom:1px solid var(--line2)}
+.pmwrap{position:relative;flex:1;min-height:110px;overflow:hidden;outline:none;
+  -webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.pmtrack{will-change:transform}
+.pmtrack.roll{animation:pmroll var(--pmdur,30s) linear infinite}
+.pmwrap:hover .pmtrack,.pmwrap:focus .pmtrack,.pmwrap:focus-within .pmtrack{animation-play-state:paused}
+@keyframes pmroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.pmline{background:var(--pane);border:1px solid var(--line);border-left:3px solid var(--bc,#ff2bd6);border-radius:9px;margin:4px 0}
+.pmline .rk{font-weight:900;color:var(--c1)}
+.pmline.me{--bc:#3dffa0;border-color:rgba(61,255,160,.55);box-shadow:0 0 0 1px rgba(61,255,160,.25) inset}
+.pmline .you{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:#3dffa0;color:#07020a;font:800 9.5px/16px system-ui;letter-spacing:.6px;text-shadow:none;vertical-align:1px}
+.pmline .live{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#3dffa0;box-shadow:0 0 6px #3dffa0;vertical-align:1px}
+.pmline .live.idle{background:#9a7aa5;box-shadow:none}
+.pmempty{padding:18px 10px;text-align:center;color:var(--ink3);font-size:13px;line-height:1.5}
+body.eco .pmtrack,body.eco .pmtrack.roll{animation:none;transform:none}
+body.eco .pmwrap{overflow-y:auto}body.eco .pmtrack .dup{display:none}
+@media (prefers-reduced-motion: reduce){.pmtrack.roll{animation:none}.pmwrap{overflow-y:auto}.pmtrack .dup{display:none}}
+@media (max-width:1179px),(max-height:699px){.pmwrap{flex:none;height:300px}}
+@media (max-width:700px){.pmrow{grid-template-columns:24px minmax(0,1fr) 84px 54px}.pmw,.pmu{display:none}}
+@media (prefers-reduced-motion: reduce){.stripes{animation:none!important}}
+.vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(14,3,26,.26) 20%,rgba(14,3,26,.62) 100%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ================= HEADER ================= */
+header{display:flex;align-items:center;gap:12px;padding:10px 16px 8px;flex-wrap:wrap}
+.logo{width:40px;height:40px;flex:none;filter:drop-shadow(0 0 12px rgba(255,43,214,.8))}
+.logo.spin{animation:coinspin 1.1s cubic-bezier(.3,1.4,.5,1)}
+@keyframes coinspin{0%{transform:rotate(0) scale(1)}40%{transform:rotate(200deg) scale(1.3)}100%{transform:rotate(360deg) scale(1)}}
+h1{margin:0;font-size:27px;letter-spacing:5px;font-weight:900;line-height:1;
+  background:linear-gradient(90deg,#ff2bd6,#ffd23f,#3dffa0,#19e3ff,#8a5cff,#ff2bd6);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rainbow 9s linear infinite}
+@keyframes rainbow{to{background-position:300% 0}}
+.sub{color:var(--ink2);font-size:11.5px;letter-spacing:.6px;margin-top:3px}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(12,3,22,.28);border:1px solid var(--line);font-size:12.5px;color:var(--ink2)}
+.dot{position:relative;width:9px;height:9px;border-radius:50%;background:var(--good)}
+.dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--good);will-change:transform,opacity;animation:pulse 1.8s ease-out infinite}
+.dot.off,.dot.off::after{background:var(--bad);animation:none}
+@keyframes pulse{from{transform:scale(1);opacity:.8}to{transform:scale(3.2);opacity:0}}
+.btn{background:rgba(12,3,22,.28);border:1px solid var(--line);color:var(--ink2);border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:800;letter-spacing:.8px;cursor:pointer}
+.btn:hover{color:#fff;border-color:var(--mag)}
+.btn[aria-pressed=true]{border-color:var(--good);color:var(--good)}
+.views{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(12,3,22,.28)}
+.views button{background:none;border:none;color:var(--ink2);padding:6px 14px;font-weight:800;letter-spacing:1px;cursor:pointer;font-size:11.5px}
+.views button[aria-pressed=true]{background:linear-gradient(90deg,#ff2bd6,#8a5cff);color:#fff}
+.carOnly{display:none}body.car .carOnly{display:inline-block}
+/* the fortune meter shows the time since the last block on the dashboard, so the header stays one line */
+@media (max-width:1500px){body:not(.car) .lbpill{display:none}#eco .wide{display:none}}
+
+/* ================= GLASS CELLS ================= */
+.cell{--c1:#ff2bd6;--c2:#19e3ff;position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+  border-radius:var(--r);padding:12px 14px;background:var(--glass);border:1px solid rgba(255,255,255,.26);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 22px rgba(255,255,255,.05),0 0 18px rgba(255,43,214,.12)}
+.cell::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--c1),var(--c2));opacity:.95}
+.cell h2{margin:0 0 8px;font-size:11px;font-weight:900;letter-spacing:1.6px;white-space:nowrap;text-transform:uppercase;color:var(--c1);display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+.cell>*{flex-shrink:0}
+.cell>.chartwrap,.cell>.scroll,.cell>.feed,.cell>.corewrap,.cell>.feeflex{flex-shrink:1}
+.cell h2 .now{min-width:0;font-size:11px;letter-spacing:.3px;text-transform:none;font-weight:600;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-mag{--c1:#ff2bd6;--c2:#8a5cff}.c-cyan{--c1:#19e3ff;--c2:#3dffa0}.c-lime{--c1:#b6ff3b;--c2:#19e3ff}.c-gold{--c1:#ffd23f;--c2:#ff2bd6}
+.c-orange{--c1:#ff9f1c;--c2:#ff3b5c}.c-vio{--c1:#b39bff;--c2:#19e3ff}.c-red{--c1:#ff6b88;--c2:#ffd23f}.c-green{--c1:#3dffa0;--c2:#ff2bd6}
+.cell{text-shadow:0 0 2px rgba(0,0,0,.95),0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.45)}
+.v,.big,.hbig,.count{text-shadow:0 0 3px rgba(0,0,0,.95),0 1px 4px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.5)}
+.mini{background:var(--pane);border:1px solid var(--line2);border-radius:10px;padding:6px 9px;min-width:0}
+.mini .k{font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .v{font-size:15px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .sub{font-size:10.5px;color:var(--ink2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.capnote{font-size:10.5px;color:var(--ink3);margin-top:6px}
+.row{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin:3px 0;gap:10px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:6px;flex:none}
+.kv .wide{grid-column:1/-1}
+.row b{color:var(--ink);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:11px;border-radius:999px;background:rgba(5,1,10,.55);border:1px solid var(--line2);overflow:hidden;margin:6px 0 4px;position:relative;flex:none}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a5cff,#ff2bd6,#ffd23f);border-radius:999px;transition:width 1s ease}
+.bar.h>i{background:linear-gradient(90deg,#19e3ff,#3dffa0,#b6ff3b)}
+.chip{background:var(--pane);border:1px solid var(--line2);border-radius:999px;padding:2px 9px;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip b{color:#fff}
+.stats3{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;flex:none}
+.legend{font-size:10.5px;color:var(--ink3);margin-top:5px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;flex:none}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.flash{animation:flash .9s ease}
+@keyframes flash{0%{color:#fff;text-shadow:0 0 22px #fff}100%{}}
+.chartwrap{position:relative;flex:1;min-height:110px}
+.chartwrap canvas{position:absolute;inset:0}
+canvas{width:100%;height:100%;display:block}
+.tip{position:absolute;pointer-events:none;background:rgba(10,3,16,.95);border:1px solid var(--mag);border-radius:8px;padding:5px 9px;font-size:12px;color:var(--ink);white-space:nowrap;opacity:0;transition:opacity .1s;transform:translate(-50%,-118%);z-index:2}
+.tip b{font-size:13px}
+
+/* ================= ONE-SCREEN PLAN LAYOUT ================= */
+main.dash{display:grid;gap:var(--gap);padding:0 16px 14px;max-width:1920px;margin:0 auto;
+  grid-template-columns:1.12fr 1fr 1fr 1fr 1.08fr;
+  grid-template-rows:auto auto minmax(0,1fr) minmax(0,1fr);
+  grid-template-areas:
+    "kpi    kpi    kpi    kpi    kpi"
+    "river  river  river  river  river"
+    "miner  hash   glory  halv   nodes"
+    "core   blocks therm  supply feed"}
+.a-river{grid-area:river}.a-glory{grid-area:glory}
+.a-kpi{grid-area:kpi}.a-miner{grid-area:miner}
+/* the miner panel scrolls when its controls don't fit, so the GPU line and error messages are never cut off */
+.cell.a-miner{overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,43,214,.55) transparent}
+.cell.a-miner>*{flex:none}.a-hash{grid-area:hash}.a-halv{grid-area:halv}.a-nodes{grid-area:nodes}
+.a-core{grid-area:core}.a-blocks{grid-area:blocks}.a-therm{grid-area:therm}.a-supply{grid-area:supply}.a-feed{grid-area:feed}
+/* fills the screen exactly: nothing below the fold on a laptop or desktop */
+@media (min-width:1180px) and (min-height:700px){
+  body:not(.car){height:100vh;overflow:hidden;display:flex;flex-direction:column}
+  body:not(.car) main.dash{flex:1;min-height:0;width:100%}
+  body:not(.car) footer{display:none}
+}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--gap)}
+.kpi{padding:9px 12px 8px}
+.kpi .k{font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:1.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v{font-size:22px;font-weight:900;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--c1);line-height:1.1}
+.kpi .s{font-size:10.5px;color:var(--ink2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* miner */
+.minertop{display:flex;gap:14px;align-items:center;flex:none}
+.power{position:relative;flex:none;width:96px;height:96px;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 50% 30%,#3b1442,#12051a);color:var(--ink);font-weight:900;font-size:15px;letter-spacing:3px;transition:transform .15s;isolation:isolate}
+.power:hover{transform:scale(1.04)}.power:active{transform:scale(.96)}
+.power:focus-visible{outline:3px solid #fff;outline-offset:5px}
+.power::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(rgba(255,255,255,.25),rgba(255,255,255,.25));z-index:-1}
+.power.on::before{background:conic-gradient(#ff2bd6,#ffd23f,#3dffa0,#19e3ff,#8a5cff,#ff2bd6);will-change:transform;animation:spin 1.6s linear infinite}
+.power.on{box-shadow:0 0 40px rgba(255,43,214,.6),0 0 90px rgba(25,227,255,.25);background:radial-gradient(circle at 50% 30%,#6a1060,#1d0420)}
+.power .ico{display:block;font-size:26px;margin-bottom:1px}
+.power.busy{opacity:.6;cursor:wait}.power:disabled{cursor:not-allowed;opacity:.5}
+.mstate{font-size:11.5px;color:var(--ink2);letter-spacing:.4px}
+.mstate b{color:var(--lime)}
+.seg{display:inline-flex;margin-top:6px;border:1.5px solid rgba(255,255,255,.3);border-radius:999px;overflow:hidden;background:rgba(7,2,10,.25)}
+.seg button{border:0;background:transparent;color:var(--ink3);font:800 11px/1 inherit;font-family:inherit;letter-spacing:2px;padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:linear-gradient(90deg,var(--mag),var(--vio));color:#fff}
+.seg button:disabled{cursor:default;opacity:.55}
+.console .seg{background:rgba(7,2,10,.72);border-color:rgba(255,255,255,.4)}
+.console .seg button{color:#e9d6f2}
+.poolline{font-size:11px;color:var(--ink2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bignum{font-size:34px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap;text-shadow:0 0 18px rgba(255,43,214,.85),0 2px 4px rgba(0,0,0,.8)}
+.bignum small{font-size:13px;color:var(--ink2);font-weight:700;margin-left:4px;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px;flex:none}
+.ctrl{display:flex;gap:6px 8px;align-items:center;margin-top:6px;flex-wrap:wrap;flex:none}
+.ctrl label{font-size:11.5px;color:var(--ink2);white-space:nowrap}
+input[type=range]{accent-color:var(--mag);flex:1;min-width:90px}
+input:disabled{opacity:.55;cursor:not-allowed}
+.addr{width:100%;background:rgba(5,1,10,.3);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:5px 9px;font-family:Consolas,monospace;font-size:11.5px}
+.addr:focus{outline:2px solid var(--mag);border-color:transparent}
+.gpuline{margin-top:6px;font-size:11px;color:var(--ink2);display:flex;gap:4px;align-items:center;flex-wrap:wrap;flex:none}
+.gpuline .chip{font-size:10.5px;padding:1px 7px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.gpuline .ok{color:var(--good);font-weight:800}.gpuline .no{color:var(--bad);font-weight:800}
+.err{color:#ff8aa0;font-size:11.5px;margin-top:4px;min-height:1em}
+
+/* power core */
+.corewrap{position:relative;flex:1;min-height:120px;margin:-4px -6px 0}
+.corewrap canvas{position:absolute;inset:0;-webkit-mask-image:radial-gradient(circle at center,#000 52%,transparent 72%);mask-image:radial-gradient(circle at center,#000 52%,transparent 72%)}
+.corestat{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
+.corestat .big{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;background:rgba(5,1,10,.35);padding:0 10px;border-radius:10px}
+.corestat .lab{font-size:10px;letter-spacing:2.5px;color:#fff;background:rgba(5,1,10,.6);padding:1px 8px;border-radius:6px;margin:3px 0}
+.coregrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:none}
+
+/* halving / supply */
+.hbig{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--lime);line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbig small{font-size:12px;color:var(--ink2);font-weight:700}
+.feeflex{display:flex;gap:12px;align-items:center;margin-top:8px;flex:1 1 auto;min-height:0;overflow:hidden}
+.ring{width:84px;height:84px;flex:none}
+.count{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--gold);line-height:1}
+
+/* thermals */
+.thermo{position:relative;height:14px;border-radius:999px;margin:8px 0 4px;flex:none;
+  background:linear-gradient(90deg,#19e3ff 0%,#3dffa0 35%,#b6ff3b 55%,#ffd23f var(--zr),#ff9f1c var(--zl),#ff3b5c var(--ze),#ff3b5c 100%)}
+.thermo .mk{position:absolute;top:-5px;width:4px;height:24px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 10px #fff;transition:left .6s ease}
+.thermo .z{position:absolute;top:17px;font-size:9.5px;color:var(--ink3);white-space:nowrap}
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex:none;margin-top:6px}
+.zones{font-size:10px;color:var(--ink3);display:flex;justify-content:space-between;gap:6px;flex:none;white-space:nowrap}
+.tgrid .mini .v{font-size:13.5px}
+
+/* nodes & feed */
+.scroll{overflow:auto;flex:1;min-height:0}
+table.nodes{width:100%;border-collapse:collapse;font-size:12px}
+table.nodes th,table.nodes td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line2);white-space:nowrap}
+table.nodes th{color:var(--ink2);font-weight:700;font-size:10.5px;position:sticky;top:0;background:rgba(14,4,24,.55)}
+table.nodes td.r,table.nodes th.r{text-align:right;font-variant-numeric:tabular-nums}
+table.nodes .muted{color:var(--ink3);white-space:normal;line-height:1.4}
+table.nodes th:nth-child(5),table.nodes td:nth-child(5),table.nodes th:nth-child(6),table.nodes td:nth-child(6){display:none}
+.dir{display:inline-block;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;border:1px solid var(--line)}
+.dir.both{color:var(--good);border-color:rgba(61,255,160,.45)}.dir.outbound{color:var(--cyan)}.dir.inbound{color:var(--gold)}
+.feed{display:flex;flex-direction:column;gap:6px;overflow:auto;flex:1;min-height:0;padding-right:2px}
+.blk{display:grid;grid-template-columns:62px minmax(0,1fr);gap:2px 10px;align-items:center;background:var(--pane);border:1px solid var(--line);border-left:3px solid var(--bc,#8a5cff);border-radius:10px;padding:6px 9px;animation:slidein .5s ease}
+.blk.new{border-color:var(--mag);box-shadow:0 0 18px rgba(255,43,214,.4)}
+@keyframes slidein{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.blk .h{font-weight:900;font-size:14px;font-variant-numeric:tabular-nums;color:var(--bc,#fff);grid-row:span 2}
+.blk .hash{font-family:Consolas,monospace;font-size:10.5px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blk .meta{font-size:10px;color:var(--ink3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk .amt{grid-column:2;font-weight:800;font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.badge{display:inline-block;font-size:9px;font-weight:800;letter-spacing:1px;padding:1px 6px;border-radius:999px;margin-left:5px;vertical-align:middle}
+.badge.me{background:rgba(61,255,160,.15);color:var(--good);border:1px solid rgba(61,255,160,.45)}
+.badge.dev{background:rgba(255,210,63,.12);color:var(--gold);border:1px solid rgba(255,210,63,.45)}
+
+/* smaller laptops: tighten so it still fits one screen */
+@media (min-width:1180px) and (min-height:700px) and (max-height:860px){
+  :root{--gap:10px}
+  .kpi .v{font-size:19px}.kpi .s{display:none}
+  .power{width:86px;height:86px;font-size:13px}.power .ico{font-size:21px}
+  .bignum{font-size:28px}.hbig{font-size:23px}.count{font-size:24px}.ring{width:66px;height:66px}
+  .capnote,.cell .legend{display:none}
+  .mgrid{margin-top:6px}
+  .cell{padding:9px 11px}.cell h2{margin-bottom:5px}
+  .mini{padding:3px 8px;border-radius:8px}.mini .k{font-size:9px}.mini .v{font-size:13px;margin-top:0}
+  .kv{gap:4px;margin-top:4px}.ctrl{margin-top:4px}.gpuline{margin-top:4px}.err{margin-top:2px}
+  #h_pct{display:none}
+  main.dash{grid-template-rows:auto auto minmax(0,1.12fr) minmax(0,.88fr)}
+  .river{padding:5px 10px}.rv{height:30px}.fortune .fv{font-size:15px}
+  .rankname{font-size:21px}.emblem{width:42px;height:42px}.trophy{padding:3px 2px}.trophy .ti{font-size:17px}
+  .realm .mini .v{font-size:12.5px}.beat{height:30px}.flames{height:26px}
+  #feeinfo,.treas .tv+.tv{display:none}.a-supply .bar{margin:3px 0 2px}.a-supply .row{margin:1px 0}.treas{margin-top:4px;padding:3px 8px}
+  .gpuline .chip:first-of-type{display:none}
+  .addr{padding:4px 8px}
+  .feeflex{margin-top:4px}
+}
+@media (min-width:1180px) and (max-width:1400px){
+  .ctrl label{font-size:10.5px}.mini .v{font-size:13.5px}.bignum{font-size:28px}
+}
+/* narrow screens or short windows: same panels, stacked, and the page scrolls */
+@media (max-width:1179px),(max-height:699px){
+  main.dash{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;
+    grid-template-areas:"kpi kpi" "river river" "miner core" "hash glory" "halv supply" "blocks therm" "nodes feed"}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cell{min-height:250px}.kpi{min-height:0}
+  .feed,.scroll{max-height:340px}
+}
+@media (max-width:700px){
+  main.dash{grid-template-columns:1fr;grid-template-areas:"kpi" "river" "miner" "glory" "core" "hash" "halv" "supply" "blocks" "therm" "nodes" "feed"}
+  .river{grid-template-columns:1fr}.rvwrap{display:none}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  header{padding:10px}
+}
+
+/* ================= GLORY (4.0.1) ================= */
+/* hall of heroes: one column wide now, so the extra columns fold away when the panel is narrow */
+.a-hash{container-type:inline-size}
+@container (max-width:430px){.pmrow{grid-template-columns:26px minmax(0,1fr) 78px 50px}.pmw,.pmu{display:none}}
+.pmline.gold{--bc:#ffd23f}.pmline.silver{--bc:#e4e4f0}.pmline.bronze{--bc:#e0904a}
+.pmline .rk .medal{font-size:14px;text-shadow:none}
+
+/* block river + fortune meter */
+.river{display:grid;grid-template-columns:minmax(210px,.9fr) minmax(0,4fr);gap:12px;align-items:center;padding:7px 12px}
+.fortune{min-width:0}
+.fortune .fk{font-size:10px;font-weight:900;letter-spacing:1.5px;color:var(--gold);text-transform:uppercase;display:flex;justify-content:space-between;gap:6px}
+.fortune .fk span{color:var(--ink3);font-weight:700;letter-spacing:.3px;text-transform:none}
+.fortune .fv{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fortune .fbar{position:relative;height:7px;border-radius:999px;background:rgba(5,1,10,.55);border:1px solid var(--line2);overflow:hidden;margin-top:3px}
+.fortune .fbar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(90deg,#3dffa0,#b6ff3b,#ffd23f);transition:width 1s linear}
+.fortune .fbar i.late{background:linear-gradient(90deg,#ffd23f,#ff9f1c,#ff2bd6)}
+.fortune .fbar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;box-shadow:0 0 6px #fff}
+.rvwrap{position:relative;overflow:hidden;min-width:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
+.rvtrack{display:flex;gap:8px;width:max-content;will-change:transform}
+.rvtrack.flow{animation:rvflow var(--rvdur,60s) linear infinite}
+.rvwrap:hover .rvtrack{animation-play-state:paused}
+@keyframes rvflow{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.rv{flex:none;display:flex;align-items:center;gap:7px;height:36px;padding:0 11px;border-radius:10px;background:var(--pane);border:1px solid var(--line);border-left:3px solid var(--bc,#8a5cff);font-size:11.5px;white-space:nowrap;color:var(--ink2);text-decoration:none}
+.rv b{color:#fff;font-variant-numeric:tabular-nums;font-size:12.5px}
+.rv .m{font-family:Consolas,monospace;font-size:10.5px;color:var(--ink3)}
+.rv.mine{--bc:#ffd23f;border-color:rgba(255,210,63,.8);background:rgba(80,58,0,.35);box-shadow:0 0 14px rgba(255,210,63,.55),inset 0 0 10px rgba(255,210,63,.18)}
+.rv.mine b,.rv.mine .m{color:#ffe27a}
+.rv.dev::after{content:"FEE";font-size:8.5px;font-weight:900;letter-spacing:1px;color:var(--gold);border:1px solid rgba(255,210,63,.5);border-radius:999px;padding:0 4px}
+.rvempty{color:var(--ink3);font-size:12px;padding:8px}
+body.eco .rvtrack{animation:none}body.eco .rvwrap{overflow-x:auto}body.eco .rvtrack .dup{display:none}
+@media (prefers-reduced-motion: reduce){.rvwrap{overflow-x:auto}.rvtrack .dup{display:none}}
+
+/* ascension + trophy shelf */
+.ascend{display:flex;gap:11px;align-items:center;flex:none}
+.emblem{width:52px;height:52px;flex:none;filter:drop-shadow(0 0 10px var(--rc,#ffd23f))}
+.rankname{font-size:25px;font-weight:900;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:linear-gradient(90deg,#fff3b0,#ffd23f,#ff9f1c,#ffd23f,#fff3b0);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rainbow 6s linear infinite;text-shadow:none}
+.rankname.mortal{background:none;color:var(--ink2)}
+.ranksub{font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ranksub b{color:#fff;font-variant-numeric:tabular-nums}
+.bar.r>i{background:linear-gradient(90deg,#ff9f1c,#ffd23f,#fff3b0)}
+.ladder{display:flex;justify-content:space-between;font-size:9.5px;color:var(--ink3);flex:none;gap:4px}
+.ladder span.on{color:var(--gold);font-weight:800}
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:auto;padding-top:6px;flex:none}
+.trophy{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:7px;align-items:center;text-align:left;background:var(--pane);border:1px solid var(--line2);border-radius:10px;padding:5px 8px;min-width:0;cursor:default}
+.trophy .ti{grid-row:span 2;font-size:21px;line-height:1.1;filter:grayscale(1) brightness(.55);opacity:.6;text-shadow:none}
+.trophy .tn{font-size:10.5px!important}
+.trophy .tn{font-size:9.5px;font-weight:800;letter-spacing:.3px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trophy .tp{font-size:9px;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trophy.won{border-color:rgba(255,210,63,.75);background:rgba(70,50,0,.3);box-shadow:0 0 12px rgba(255,210,63,.35),inset 0 0 10px rgba(255,210,63,.15)}
+.trophy.won .ti{filter:none;opacity:1}.trophy.won .tn{color:var(--gold)}.trophy.won .tp{color:var(--ink2)}
+.trophy.won::after{content:"";position:absolute;inset:0;border-radius:10px;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);background-size:250% 100%;animation:shine 4s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,60%{background-position:150% 0}100%{background-position:-100% 0}}
+body.eco .rankname,body.eco .trophy.won::after{animation-play-state:paused!important}
+
+/* the forge: flames that grow with the GPU temperature */
+.flames{position:relative;height:34px;margin:2px 0 0;flex:none;display:flex;align-items:flex-end;justify-content:center;gap:2px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.flames i{flex:1;max-width:22px;height:calc(18% + 82% * var(--heat,0) * var(--f,1));border-radius:50% 50% 20% 20%/80% 80% 20% 20%;
+  background:linear-gradient(0deg,#ff3b5c 0%,#ff9f1c 45%,#ffd23f 75%,rgba(255,255,255,.9) 100%);opacity:calc(.35 + .65 * var(--heat,0));
+  transform-origin:50% 100%;animation:flick var(--d,.9s) ease-in-out infinite alternate;transition:height 1s ease}
+.flames.cold i{background:linear-gradient(0deg,#19e3ff,#3dffa0 70%,rgba(255,255,255,.7));opacity:.35}
+@keyframes flick{from{transform:scaleY(.82) skewX(-4deg)}to{transform:scaleY(1.08) skewX(4deg)}}
+body.eco .flames i{animation-play-state:paused!important}
+
+/* heartbeat under the power core */
+.beat{position:relative;height:40px;flex:none;margin-top:4px;border-radius:9px;background:rgba(5,1,10,.32);border:1px solid var(--line2);overflow:hidden}
+.beat canvas{position:absolute;inset:0}
+.beat .bl{position:absolute;left:8px;top:3px;font-size:9px;font-weight:900;letter-spacing:1.5px;color:var(--ink3);z-index:1}
+.beat .bl.on{color:#3dffa0}
+
+/* kingdom + treasury */
+.realm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;flex:none;margin-bottom:6px}
+.realm .mini{padding:4px 7px}.realm .mini .v{font-size:14px}
+.treas{background:var(--pane);border:1px solid rgba(255,210,63,.35);border-radius:10px;padding:5px 9px;margin-top:6px;flex:none;min-width:0}
+.treas .ta{font-family:Consolas,monospace;font-size:10.5px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:6px;align-items:center}
+.treas .ta button{flex:none;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink2);font-size:9.5px;padding:0 5px;cursor:pointer}
+.treas .ta button:hover{color:#fff;border-color:var(--gold)}
+.treas .tv{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--ink2);margin-top:2px}
+.treas .tv b{color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* BLOCK FOUND blast */
+.blast{position:fixed;inset:0;z-index:21;pointer-events:none;display:flex;align-items:center;justify-content:center;visibility:hidden}
+.blast.go{visibility:visible}
+.blast .flashbg{position:absolute;inset:0;background:radial-gradient(circle at center,rgba(255,226,122,.55),rgba(255,160,20,.18) 35%,transparent 65%);opacity:0}
+.blast.go .flashbg{animation:bflash 2.8s ease-out forwards}
+.blast .ring{position:absolute;left:50%;top:50%;width:40vmin;height:40vmin;margin:-20vmin 0 0 -20vmin;border-radius:50%;border:6px solid #ffd23f;box-shadow:0 0 40px #ffd23f,inset 0 0 40px #ffd23f;opacity:0}
+.blast.go .ring{animation:bring 1.6s cubic-bezier(.1,.7,.3,1) forwards}
+.blast.go .ring:nth-child(3){animation-delay:.25s;border-color:#fff3b0}.blast.go .ring:nth-child(4){animation-delay:.5s;border-color:#ff9f1c}
+.blast .rays{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;opacity:0;
+  background:repeating-conic-gradient(rgba(255,210,63,.32) 0deg 5deg,transparent 5deg 15deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 45%);mask-image:radial-gradient(circle,#000 0,transparent 45%)}
+.blast.go .rays{animation:brays 3s ease-out forwards}
+.blast .msg{position:relative;text-align:center;transform:scale(.3);opacity:0}
+.blast.go .msg{animation:bmsg 3.4s cubic-bezier(.2,1.5,.4,1) forwards}
+.blast .msg .t1{font-size:clamp(34px,7vw,92px);font-weight:900;letter-spacing:6px;line-height:1;
+  background:linear-gradient(180deg,#fffbe0,#ffd23f 55%,#ff9f1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(0,0,0,.8)) drop-shadow(0 0 30px rgba(255,210,63,.9))}
+.blast .msg .t2{margin-top:10px;font-size:clamp(16px,2.4vw,30px);font-weight:900;color:#fff;text-shadow:0 2px 10px #000,0 0 20px rgba(255,210,63,.9);font-variant-numeric:tabular-nums}
+.blast .msg .t3{margin-top:6px;font-size:clamp(12px,1.5vw,18px);font-weight:700;color:#ffe9a8;text-shadow:0 2px 8px #000}
+@keyframes bflash{0%{opacity:0}8%{opacity:1}100%{opacity:0}}
+@keyframes bring{0%{transform:scale(.2);opacity:1}100%{transform:scale(3.4);opacity:0}}
+@keyframes brays{0%{opacity:0;transform:rotate(0)}15%{opacity:1}100%{opacity:0;transform:rotate(40deg)}}
+@keyframes bmsg{0%{transform:scale(.3);opacity:0}12%{transform:scale(1.08);opacity:1}20%{transform:scale(1)}82%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.05)}}
+.toast.welcome{border-color:#3dffa0;background:linear-gradient(135deg,rgba(8,80,50,.95),rgba(4,30,22,.95));box-shadow:0 10px 50px rgba(61,255,160,.4)}
+
+/* ================= toast, confetti, footer ================= */
+.toast{visibility:hidden;position:fixed;right:20px;bottom:20px;background:linear-gradient(135deg,rgba(106,16,96,.95),rgba(29,4,32,.95));border:1.5px solid var(--mag);border-radius:14px;padding:12px 16px;box-shadow:0 10px 50px rgba(255,43,214,.5);transform:translateY(160%);transition:transform .45s cubic-bezier(.2,1.4,.4,1);z-index:20;max-width:360px}
+.toast.show{transform:none;visibility:visible}
+.toast b{display:block;font-size:16px;margin-bottom:2px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:19}
+footer{text-align:center;color:var(--ink3);font-size:11.5px;padding:0 0 18px}
+code{font-family:Consolas,monospace;font-size:11.5px}
+.hide{display:none!important}
+
+/* ================= CAR COCKPIT VIEW ================= */
+#cockpit{display:none}
+body.car main,body.car footer{display:none}
+body.car #cockpit{display:grid}
+body.car .sub{display:none}
+body.car header{flex-wrap:nowrap}
+@media (orientation:landscape) and (min-width:701px){body.car{height:100vh;overflow:hidden;display:flex;flex-direction:column}body.car #cockpit{flex:1;min-height:0}}
+#cockpit{grid-template-columns:1.25fr 1fr 1.25fr;grid-template-rows:minmax(0,1fr) auto;gap:12px;padding:4px 16px 12px}
+.pod{position:relative;border-radius:26px;padding:10px;background:radial-gradient(ellipse at 50% 35%,rgba(29,8,34,.22) 0%,rgba(8,2,11,.14) 75%);border:1px solid rgba(255,255,255,.26);
+  box-shadow:inset 0 0 40px rgba(0,0,0,.6),0 0 30px rgba(255,43,214,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;overflow:hidden}
+.pod svg{width:100%;height:100%;max-height:100%;display:block}
+.pod .ptitle{position:absolute;top:10px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:4px;font-weight:900;color:var(--ink2)}
+.needle{transition:transform .6s cubic-bezier(.3,1.25,.5,1);transform-box:view-box}
+.rightcol{display:grid;grid-template-rows:1.45fr 1fr;gap:12px;min-height:0}
+.smallpods{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}
+.console{position:relative;border-radius:26px;overflow:hidden;border:1px solid rgba(255,255,255,.26);background:rgba(6,1,10,.16);display:flex;flex-direction:column;min-height:0;box-shadow:inset 0 0 40px rgba(0,0,0,.22),0 0 40px rgba(25,227,255,.18)}
+.console canvas{position:absolute;inset:0;z-index:0;opacity:.95;-webkit-mask-image:radial-gradient(ellipse at center,#000 50%,transparent 75%);mask-image:radial-gradient(ellipse at center,#000 50%,transparent 75%)}
+.console .in{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 14px 12px;text-align:center;min-height:0}
+.cstate{font-size:12px;letter-spacing:5px;font-weight:900;padding:5px 13px;border-radius:999px;border:1.5px solid var(--line);background:rgba(7,2,10,.7)}
+.cstate.on{color:var(--good);border-color:var(--good);box-shadow:0 0 18px rgba(61,255,160,.45)}
+.cstate.off{color:var(--ink3)}
+.cbtn{width:clamp(80px,14vh,140px);height:clamp(80px,14vh,140px);font-size:15px}
+.cbtn .ico{font-size:26px}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+.cgrid .mini{background:rgba(5,1,10,.3);text-align:left}
+.cgrid .mini .v{font-size:clamp(12px,2.1vh,17px);white-space:normal;overflow-wrap:anywhere}
+.dash-bottom{grid-column:1/-1;display:grid;grid-template-columns:1.2fr 2fr;gap:12px;align-items:stretch}
+.fuel{border-radius:16px;padding:9px 14px;background:rgba(8,2,11,.18);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.fuel .k{font-size:10.5px;letter-spacing:3px;font-weight:900;color:var(--ink2);display:flex;justify-content:space-between;gap:8px}
+.lights{display:flex;gap:8px;align-items:center;justify-content:space-around;border-radius:16px;padding:9px 12px;background:rgba(8,2,11,.18);border:1px solid var(--line);flex-wrap:wrap}
+.wl{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;letter-spacing:1.5px;font-weight:800;color:#6a5470;min-width:58px}
+.wl .lamp{width:20px;height:20px;border-radius:50%;background:#1e1022;border:2px solid #3a2240}
+.wl.on{color:var(--lc)}
+.wl.on .lamp{background:var(--lc);border-color:#fff;box-shadow:0 0 14px var(--lc),0 0 30px var(--lc)}
+.wl.blink .lamp{animation:blink .8s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+@media (max-width:700px),(orientation:portrait) and (max-width:1100px){
+  #cockpit{grid-template-columns:1fr;height:auto}
+  .rightcol{grid-template-rows:auto auto}.pod{min-height:300px}.console{min-height:500px}.dash-bottom{grid-template-columns:1fr}
+}
+@media (max-height:560px) and (orientation:landscape){ /* small car screens, 800x480 */
+  body.car header{padding:4px 12px;flex-wrap:nowrap;gap:8px}body.car h1{font-size:18px;letter-spacing:3px}body.car .logo{width:28px;height:28px}
+  body.car header .pill:not(.keep),body.car #eco,body.car .sub{display:none}
+  #cockpit{gap:8px;padding:4px 10px 8px}
+  .cgrid .mini .k{font-size:9px}.wl{min-width:46px;font-size:9px}.wl .lamp{width:15px;height:15px}
+  .cbtn{width:70px;height:70px;font-size:12px;letter-spacing:2px}.cbtn .ico{font-size:19px}.cstate{font-size:10.5px;padding:3px 9px}
+  .console .in{padding:8px}.cgrid{gap:4px}.cgrid .mini{padding:4px 8px}.cgrid .mini .v{font-size:12px}
+  .fuel,.lights{padding:4px 10px;border-radius:12px}.fuel .bar{height:9px;margin:3px 0 2px}.pod{border-radius:18px;padding:4px}.pod .ptitle{top:6px;font-size:9.5px}
+  body.car .views button,body.car .btn{padding:4px 9px;font-size:10.5px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body.paused *,body.paused *::before,body.paused *::after,
+body.eco .stripes,body.eco h1,body.eco .dot::after,body.eco .power.on::before,body.eco .wl.blink .lamp{animation-play-state:paused!important}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="stripes" style="--x:50%;--y:50%;--s:210vmax;--o:.72;--t:70s" data-arms="20" data-twist="1.15"></div>
+  <div class="stripes ccw" style="--x:22%;--y:72%;--s:150vmax;--o:.4;--t:48s" data-arms="10" data-twist="-1.4" data-start="3"></div>
+  <div class="stripes" style="--x:80%;--y:26%;--s:130vmax;--o:.34;--t:38s" data-arms="10" data-twist="1.7" data-start="6"></div>
+  <div class="vignette"></div></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<header>
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+    <defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset=".35" stop-color="#ff2bd6"/><stop offset=".7" stop-color="#8a5cff"/><stop offset="1" stop-color="#19e3ff"/></linearGradient></defs>
+    <circle cx="32" cy="32" r="30" fill="url(#cg)"/><circle cx="32" cy="32" r="24" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 4"/>
+    <text x="32" y="43" text-anchor="middle" font-size="32" font-weight="900" font-family="Segoe UI,Arial" fill="#fff">S</text>
+  </svg>
+  <div>
+    <h1>SHAME COIN</h1>
+    <div class="sub">SHAMEHASH · GPU only · owned and developed by Bruce Bogue · <a href="https://bdude.tail08d105.ts.net" target="_blank" rel="noopener" style="color:inherit">bdude.tail08d105.ts.net</a> · <a href="https://bdude.tail08d105.ts.net/explorer" target="_blank" rel="noopener" style="color:inherit">block explorer</a></div>
+  </div>
+  <div class="spacer"></div>
+  <span class="pill keep"><span class="dot" id="live"></span><span id="livetxt">Connecting…</span></span>
+  <span class="pill lbpill">Last block <b id="ago" style="color:var(--ink);margin-left:4px">–</b></span>
+  <span class="views keep" role="group" aria-label="Dashboard view"><button id="vDash" aria-pressed="true">DASHBOARD</button><button id="vCar" aria-pressed="false">COCKPIT</button></span>
+  <button class="btn carOnly" id="fsBtn" title="Full screen (for a car or tablet screen)">⛶ Full screen</button>
+  <button class="btn" id="gong" aria-pressed="true" aria-label="Gong sound" title="Gong: plays when a block you mined lands (click to switch off)">🔔</button>
+  <button class="btn" id="eco" aria-pressed="false" title="Freeze the moving effects to give the GPU every last hash">Eco<span class="wide"> mode</span></button>
+</header>
+
+<main class="dash">
+  <!-- KPI strip -->
+  <div class="kpis a-kpi">
+    <div class="cell kpi c-cyan"><div class="k">Block height</div><div class="v" id="t_height">–</div><div class="s" id="t_net">–</div></div>
+    <div class="cell kpi c-vio"><div class="k">Network hashrate · est.</div><div class="v" id="t_nh">–</div><div class="s" title="Estimated from the last 30 blocks' difficulty and times">from the last 30 blocks</div></div>
+    <div class="cell kpi c-gold"><div class="k">Your network share</div><div class="v" id="t_share">–</div><div class="s" id="t_shareS">estimate · while mining</div></div>
+    <div class="cell kpi c-orange"><div class="k">Difficulty</div><div class="v" id="t_diff">–</div><div class="s">LWMA · every block</div></div>
+    <div class="cell kpi c-lime"><div class="k">Block reward</div><div class="v" id="t_rew">–</div><div class="s" id="t_rewsub">SHAME · halves every 2 years</div></div>
+    <div class="cell kpi c-red"><div class="k">GPU power draw</div><div class="v" id="t_watts">–</div><div class="s" id="t_wattsS">from nvidia-smi</div></div>
+    <div class="cell kpi c-green"><div class="k">Connected nodes</div><div class="v" id="t_peers">–</div><div class="s" id="t_peerlist">–</div></div>
+    <div class="cell kpi c-mag"><div class="k">Mempool</div><div class="v" id="t_mem">–</div><div class="s">pending transactions</div></div>
+  </div>
+
+  <!-- block river + fortune meter -->
+  <section class="cell river a-river c-gold" aria-label="Block river">
+    <div class="fortune" title="Time since the last block, against the 30-second target. Real clock time; blocks come early and late by luck.">
+      <div class="fk">Fortune meter <span id="f_target">target 30 s</span></div>
+      <div class="fv" id="f_val">–</div>
+      <div class="fbar"><i id="f_bar"></i><b id="f_mark" style="left:50%"></b></div>
+    </div>
+    <div class="rvwrap" id="rv_wrap" aria-label="Recent blocks, newest first. Gold = mined by you. Hover to stop."><div class="rvtrack" id="rv_track"><div class="rvempty">waiting for blocks…</div></div></div>
+  </section>
+
+  <!-- miner control -->
+  <section class="cell a-miner c-mag" aria-labelledby="mh">
+    <h2 id="mh">Miner control</h2>
+    <div class="minertop">
+      <button class="power" id="power" aria-pressed="false"><span class="ico">⏻</span><span id="ptxt">START</span></button>
+      <div style="min-width:0">
+        <div class="mstate">Status: <b id="mstate">stopped</b></div>
+        <div class="bignum"><span id="myrate">–</span><small>H/s</small></div>
+        <div class="seg" role="group" aria-label="Mining mode"><button type="button" id="mSolo" aria-pressed="true" title="Blocks you find pay you directly">SOLO</button><button type="button" id="mPool" aria-pressed="false" title="Mine on the pool: smaller, steadier payouts">POOL</button></div>
+        <div class="poolline" id="poolline"></div>
+      </div>
+    </div>
+    <div class="kv">
+      <div class="mini"><div class="k" id="foundK">Blocks found</div><div class="v" id="found">–</div></div>
+      <div class="mini"><div class="k">Mining time</div><div class="v" id="uptime">–</div></div>
+      <div class="mini wide"><div class="k" id="earnedK">Earned this session</div><div class="v" id="earned">–</div><div class="sub" id="earnedSub" hidden></div></div>
+    </div>
+    <div class="ctrl">
+      <label for="intensity">Intensity <b id="ival">100</b>%</label>
+      <input type="range" id="intensity" min="25" max="100" step="5" value="100">
+      <input class="addr" id="payout" placeholder="Payout address (S…) — loads from your wallet" aria-label="Payout address">
+      <input class="addr" id="refby" placeholder="Referred by (optional): their S… address" aria-label="Referred by" hidden>
+    </div>
+    <div class="gpuline" id="gpuline">Checking for a GPU…</div>
+    <div class="err" id="merr" role="alert"></div>
+  </section>
+
+  <!-- power core -->
+  <section class="cell a-core c-gold" aria-labelledby="ch">
+    <h2 id="ch">Raw power core <span class="now">live readings</span></h2>
+    <div class="corewrap"><canvas id="core" aria-hidden="true"></canvas>
+      <div class="corestat"><div class="lab">HASHRATE</div><div class="big" id="coreRate">–</div><div class="lab" id="coreSub" style="letter-spacing:1px">H/s</div></div></div>
+    <div class="beat"><span class="bl" id="beatL">HEARTBEAT · flat</span><canvas id="beat" role="img" aria-label="Your measured hashrate over the last few minutes"></canvas></div>
+    <div class="coregrid">
+      <div class="mini"><div class="k">Power</div><div class="v" id="coreW">–</div></div>
+      <div class="mini"><div class="k">Temp</div><div class="v" id="coreT">–</div></div>
+      <div class="mini"><div class="k">Intensity</div><div class="v" id="coreI">–</div></div>
+    </div>
+  </section>
+
+  <!-- miners on the pool (scrolls by itself when the list is longer than the panel) -->
+  <section class="cell a-hash c-mag" aria-labelledby="hh">
+    <h2 id="hh">Hall of Heroes <span class="now" id="pm_now">looking for the pool…</span></h2>
+    <div class="pmrow pmhead" aria-hidden="true"><span>#</span><span>Miner</span><span class="r">Hashrate</span><span class="r">Share</span><span class="r pmw" title="Workers">Wkr</span><span class="r pmu">Unpaid SHAME</span></div>
+    <div class="pmwrap" id="pm_wrap" tabindex="0" aria-label="Hall of Heroes: everyone mining on the pool, busiest first. Hover to stop the scrolling."><div class="pmtrack" id="pm_track"><div class="pmempty">Looking for the pool…</div></div></div>
+    <div class="stats3"><span class="chip">pool hashrate <b id="pm_rate">–</b></span><span class="chip">miners <b id="pm_miners">–</b></span><span class="chip">workers <b id="pm_workers">–</b></span><span class="chip">blocks found <b id="pm_blocks">–</b></span></div>
+  </section>
+
+  <!-- ascension: ranks and trophies, from blocks you really mined -->
+  <section class="cell a-glory c-gold" aria-labelledby="gh">
+    <h2 id="gh">Ascension <span class="now" id="g_now">–</span></h2>
+    <div class="ascend">
+      <svg class="emblem" id="g_emblem" viewBox="0 0 64 64" aria-hidden="true"></svg>
+      <div style="min-width:0">
+        <div class="rankname mortal" id="g_rank">–</div>
+        <div class="ranksub" id="g_sub">enter your payout address</div>
+      </div>
+    </div>
+    <div class="bar r" role="progressbar" aria-label="Progress to the next rank" aria-valuemin="0" aria-valuemax="100"><i id="g_bar"></i></div>
+    <div class="ladder" id="g_ladder"><span>Mortal</span><span>Hero · 1</span><span>Demigod · 100</span><span>God · 1,000</span></div>
+    <div class="shelf" id="g_shelf" role="list" aria-label="Trophy shelf"></div>
+  </section>
+
+  <!-- halving -->
+  <section class="cell a-halv c-lime" aria-labelledby="hvh">
+    <h2 id="hvh">Halving <span class="now"><span id="h_era">–</span> · <span id="h_years">–</span></span></h2>
+    <div class="hbig"><span id="h_left">–</span> <small>blocks to go</small></div>
+    <div class="bar h" role="progressbar" aria-label="Progress through this 2-year period" aria-valuemin="0" aria-valuemax="100"><i id="h_bar"></i></div>
+    <div class="row"><span id="h_pct">–</span></div>
+    <div class="kv">
+      <div class="mini wide"><div class="k">Next halving</div><div class="v" id="h_next">–</div></div>
+      <div class="mini wide"><div class="k">Time to halving</div><div class="v" id="h_eta">–</div></div>
+      <div class="mini wide"><div class="k">Reward now (SHAME)</div><div class="v" id="h_reward">–</div></div>
+      <div class="mini wide"><div class="k">Reward after halving (SHAME)</div><div class="v" id="h_after">–</div></div>
+    </div>
+  </section>
+
+  <!-- nodes -->
+  <section class="cell a-nodes c-green" aria-labelledby="nh">
+    <h2 id="nh">Your kingdom <span class="now" id="nodesub">–</span></h2>
+    <div class="realm">
+      <div class="mini" title="Other SHAME COIN nodes connected to yours right now"><div class="k">Nodes</div><div class="v" id="k_nodes">–</div></div>
+      <div class="mini" title="Miners on the pool right now"><div class="k">Miners</div><div class="v" id="k_miners">–</div></div>
+      <div class="mini" id="k_viewsM"><div class="k">Views</div><div class="v" id="k_views">–</div></div>
+      <div class="mini" id="k_dlM"><div class="k">GitHub</div><div class="v" id="k_dl">–</div></div>
+    </div>
+    <div class="scroll"><table class="nodes"><thead><tr><th>Node ID</th><th>Dir</th><th class="r">Height</th><th>Seen</th><th>Address</th><th>Version</th></tr></thead><tbody id="nodebody"></tbody></table></div>
+  </section>
+
+  <!-- block times -->
+  <section class="cell a-blocks c-cyan" aria-labelledby="bh">
+    <h2 id="bh">Block times <span class="now" id="btarget">last 30 · target 30 s</span></h2>
+    <div class="chartwrap"><canvas id="bchart" role="img" aria-label="Seconds between each of the last 30 blocks"></canvas><div class="tip" id="btip"></div></div>
+    <div class="legend"><span><i style="background:#19e3ff"></i>faster</span><span><i style="background:#3dffa0"></i>near target</span><span><i style="background:#ff2bd6"></i>slower</span></div>
+    <div class="stats3"><span class="chip">avg <b id="b_avg">–</b></span><span class="chip">fastest <b id="b_min">–</b></span><span class="chip">slowest <b id="b_max">–</b></span></div>
+  </section>
+
+  <!-- thermals -->
+  <section class="cell a-therm c-orange" aria-labelledby="th">
+    <h2 id="th">The Forge <span class="now" id="th_note">–</span></h2>
+    <div class="flames cold" id="flames" aria-hidden="true"></div>
+    <div class="thermo" id="thermo" style="--zr:81%;--zl:86%;--ze:90%"><div class="mk" id="th_mk" style="left:0%"></div>
+</div>
+    <div class="zones"><span>resume <b id="z_r">87°C</b></span><span>reduce <b id="z_l">90°C</b></span><span>pause <b id="z_e">93°C</b></span></div>
+    <div class="tgrid">
+      <div class="mini"><div class="k">Temp</div><div class="v" id="th_temp">–</div></div>
+      <div class="mini"><div class="k">Power</div><div class="v" id="th_power">–</div></div>
+      <div class="mini"><div class="k">Busy</div><div class="v" id="th_util">–</div></div>
+      <div class="mini"><div class="k">Intensity</div><div class="v" id="th_eff">–</div></div>
+    </div>
+    <div class="chartwrap" style="margin-top:6px;min-height:70px"><canvas id="tchart" role="img" aria-label="GPU temperature readings taken while this page is open"></canvas><div class="tip" id="ttip"></div></div>
+  </section>
+
+  <!-- supply & dev fee -->
+  <section class="cell a-supply c-gold" aria-labelledby="sh">
+    <h2 id="sh">Open treasury <span class="now">creation · fees</span></h2>
+    <div class="mini"><div class="k">Mined so far (SHAME)</div><div class="v" id="supply">–</div></div>
+    <div class="bar" role="progressbar" aria-label="Share of maximum supply mined" aria-valuemin="0" aria-valuemax="100"><i id="sbar"></i></div>
+    <div class="row"><b id="spct" style="text-align:left">–</b><span id="smax">–</span></div>
+    <div class="feeflex">
+      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="12"/>
+        <circle id="feering" cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset .8s ease"/></svg>
+      <div style="min-width:0">
+        <div style="font-size:10.5px;color:var(--ink2);letter-spacing:1px;text-transform:uppercase">Next hourly payout in</div>
+        <div class="count"><span id="feein">–</span> <span style="font-size:13px;color:var(--ink2)">blocks</span></div>
+        <div style="font-size:10.5px;color:var(--ink3);margin-top:3px" id="feeinfo">–</div>
+      </div>
+    </div>
+    <div class="treas" title="Every developer and network fee goes to this one address, locked into the genesis block. Anyone can check it in the block explorer.">
+      <div class="ta"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis" id="tr_addr">–</span><button type="button" id="tr_copy">copy</button></div>
+      <div class="tv"><span>Collected so far</span><b id="tr_total">–</b></div>
+      <div class="tv"><span id="tr_payL">Payouts</span><b id="tr_pays">–</b></div>
+    </div>
+  </section>
+
+  <!-- latest blocks -->
+  <section class="cell a-feed c-vio" aria-labelledby="fh">
+    <h2 id="fh">Latest blocks</h2>
+    <div class="feed" id="feed" aria-live="polite"></div>
+  </section>
+</main>
+
+<!-- ===================== CAR COCKPIT ===================== -->
+<section id="cockpit" aria-label="Cockpit view">
+  <div class="pod"><div class="ptitle">HASHRATE · H/s</div><svg id="gSpeed" viewBox="0 0 400 400" role="img" aria-label="Hashrate gauge"></svg></div>
+
+  <div class="console">
+    <canvas id="cpcore" aria-hidden="true"></canvas>
+    <div class="in">
+      <div class="cstate off" id="cp_state">STOPPED</div>
+      <button class="power cbtn" id="cpPower" aria-pressed="false"><span class="ico">⏻</span><span id="cpPtxt">START</span></button>
+      <div class="seg" role="group" aria-label="Mining mode"><button type="button" id="cpSolo" aria-pressed="true">SOLO</button><button type="button" id="cpPool" aria-pressed="false">POOL</button></div>
+      <div class="cgrid">
+        <div class="mini"><div class="k">Block height</div><div class="v" id="cp_height">–</div></div>
+        <div class="mini"><div class="k">Last block</div><div class="v" id="cp_ago">–</div></div>
+        <div class="mini"><div class="k" id="cp_foundK">Blocks found</div><div class="v" id="cp_found">–</div></div>
+        <div class="mini"><div class="k" id="cp_earnedK">Earned</div><div class="v" id="cp_earned">–</div></div>
+        <div class="mini"><div class="k">Next halving</div><div class="v" id="cp_halving">–</div></div>
+        <div class="mini"><div class="k">Fee payout in</div><div class="v" id="cp_fee">–</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rightcol">
+    <div class="pod"><div class="ptitle">GPU TEMP · °C</div><svg id="gTemp" viewBox="0 0 400 400" role="img" aria-label="GPU temperature gauge"></svg></div>
+    <div class="smallpods">
+      <div class="pod"><div class="ptitle">INTENSITY %</div><svg id="gInt" viewBox="0 0 400 400" role="img" aria-label="GPU intensity gauge"></svg></div>
+      <div class="pod"><div class="ptitle">POWER · W</div><svg id="gPow" viewBox="0 0 400 400" role="img" aria-label="GPU power gauge"></svg></div>
+    </div>
+  </div>
+
+  <div class="dash-bottom">
+    <div class="fuel"><div class="k"><span>SUPPLY MINED</span><span id="cp_supply">–</span></div>
+      <div class="bar"><i id="cp_fuel"></i></div>
+      <div class="k" style="letter-spacing:1px;font-weight:700"><span id="cp_reward">–</span><span>of 900,000,000,000,000</span></div></div>
+    <div class="lights" role="group" aria-label="Status lights">
+      <div class="wl" id="wl_live" style="--lc:#3dffa0"><span class="lamp"></span>NODE</div>
+      <div class="wl" id="wl_gpu" style="--lc:#19e3ff"><span class="lamp"></span>GPU</div>
+      <div class="wl" id="wl_mine" style="--lc:#ff2bd6"><span class="lamp"></span>MINING</div>
+      <div class="wl" id="wl_link" style="--lc:#b6ff3b"><span class="lamp"></span>PEERS</div>
+      <div class="wl" id="wl_cool" style="--lc:#ff9f1c"><span class="lamp"></span>COOLING</div>
+      <div class="wl" id="wl_emerg" style="--lc:#ff3b5c"><span class="lamp"></span>OVERHEAT</div>
+      <div class="wl" id="wl_dev" style="--lc:#ffd23f"><span class="lamp"></span>DEV FEE</div>
+    </div>
+  </div>
+</section>
+
+<footer>SHAME COIN dashboard · every number is a live reading from this node and your GPU · estimates are labelled</footer>
+
+<div class="blast" id="blast" aria-hidden="true"><div class="flashbg"></div><div class="rays"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div>
+  <div class="msg"><div class="t1" id="bl_t1">BLOCK FOUND</div><div class="t2" id="bl_t2"></div><div class="t3" id="bl_t3"></div></div></div>
+<div class="toast" id="toast" role="status"><b id="toastT">Block found!</b><span id="toastB"></span></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const nf=new Intl.NumberFormat();
+const nf1=new Intl.NumberFormat(undefined,{minimumFractionDigits:1,maximumFractionDigits:1});
+const rateFmt=h=>nf1.format(Number(h)||0)+' H/s';   /* exact measured value, 1 decimal as reported */
+const shame=s=>String(s||'').replace(/\.0+ SHAME$/,' SHAME');
+const hms=s=>{s=Math.max(0,s|0);return `${(s/3600)|0}:${String(((s%3600)/60)|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`};
+const ago=s=>s<60?`${s|0}s ago`:s<3600?`${(s/60)|0}m ${s%60|0}s ago`:`${(s/3600)|0}h ${((s%3600)/60)|0}m ago`;
+const big=n=>{n=Number(n);const a=Math.abs(n);if(a>=1e12)return (n/1e12).toFixed(2)+' T';if(a>=1e9)return (n/1e9).toFixed(2)+' B';if(a>=1e6)return (n/1e6).toFixed(2)+' M';return nf.format(n)};
+const dur=s=>{s=Math.max(0,s);const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?`${nf.format(d)} d ${h} h ${m} m`:h?`${h} h ${m} m`:`${m} m`};
+
+/* ---------- swirling stripes: each layer is drawn once as spiral arms, then CSS only rotates it ---------- */
+(function(){
+  const COLOURS=['#ff1a1a','#ff8c00','#00c853','#1e6bff','#9b30ff','#2fbf9f','#3b0a5c','#7cfc00','#dfff00','#ff4500'];
+  /* red, orange, green, blue, purple, teal green, dark purple, lawn green, fluorescent yellow, red-orange */
+  document.querySelectorAll('.bg .stripes').forEach(el=>{
+    const n=+el.dataset.arms||10,twist=(+el.dataset.twist||1)*Math.PI*2,off=+el.dataset.start||0,R=142,band=Math.PI*2/n*.78;
+    let svg='<svg viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid slice">';
+    for(let k=0;k<n;k++){
+      const a=Math.PI*2*k/n,pts=[],back=[];
+      for(let r=0;r<=R;r+=1.5){const t=a+twist*r/R,w=band*(0.35+0.65*Math.min(1,r/40));
+        pts.push((r*Math.cos(t)).toFixed(1)+' '+(r*Math.sin(t)).toFixed(1));
+        back.push((r*Math.cos(t+w)).toFixed(1)+' '+(r*Math.sin(t+w)).toFixed(1))}
+      svg+=`<path fill="${COLOURS[(k+off)%COLOURS.length]}" d="M${pts.join(' L')} L${back.reverse().join(' L')}Z"/>`}
+    el.innerHTML=svg+'</svg>'})
+})();
+/* ---------- exact numbers ---------- */
+const shown={};
+/* Real values only: a number changes straight to its new real value; a short glow marks the change. */
+function animate(id,val,fmt=v=>nf.format(v)){
+  const el=$(id),txt=fmt(val);if(el.textContent===txt)return;
+  if(shown[id]!==undefined){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+  shown[id]=val;el.textContent=txt;
+}
+function setText(id,v){const el=$(id);if(el&&el.textContent!==String(v)){el.textContent=v}}
+/* exact SHAME arithmetic with BigInt (amounts are bigger than JavaScript numbers can hold exactly) */
+function toBlush(f){const s=String(f||'0').replace(/[^0-9.]/g,'');const [i,d='']=s.split('.');return BigInt(i||'0')*100000000n+BigInt((d+'00000000').slice(0,8))}
+function fromBlush(b){const i=b/100000000n,d=(b%100000000n).toString().padStart(8,'0');return i.toLocaleString('en-US')+'.'+d+' SHAME'}
+
+/* ---------- charts ---------- */
+function setupCanvas(c){const r=c.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,w:r.width,h:r.height}}
+function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p}
+function axes(x,w,h,pad,ymax,fmt){
+  x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=1;x.fillStyle='#9a7aa5';x.font='11px Segoe UI,system-ui';x.textAlign='right';x.textBaseline='middle';
+  for(let i=0;i<=4;i++){const y=pad.t+(h-pad.t-pad.b)*(1-i/4);x.beginPath();x.moveTo(pad.l,y+.5);x.lineTo(w-pad.r,y+.5);x.stroke();x.fillText(fmt(ymax*i/4),pad.l-8,y)}
+}
+let hData=[];
+const blockColour=(dt,T)=>dt<T*0.7?'#19e3ff':dt>T*1.3?'#ff2bd6':'#3dffa0';
+let bData=[],bHover=null;
+function drawBlocks(){
+  const c=$('bchart');if(!c.offsetParent)return;const {x,w,h}=setupCanvas(c),pad={l:44,r:12,t:12,b:22};x.clearRect(0,0,w,h);
+  const T=(info&&info.target_block_time)||30,data=bData,ymax=niceMax(Math.max(T*1.5,...data.map(d=>d.dt))*1.1);
+  axes(x,w,h,pad,ymax,v=>Math.round(v)+'s');
+  if(!data.length){x.fillStyle='#9a7aa5';x.textAlign='center';x.fillText('waiting for blocks…',w/2,h/2);return}
+  const slot=(w-pad.l-pad.r)/data.length,bw=Math.max(2,slot-2),Y=v=>pad.t+(h-pad.t-pad.b)*(1-v/ymax),base=h-pad.b;
+  data.forEach((d,i)=>{const x0=pad.l+i*slot+1,y=Y(d.dt),r=Math.min(4,bw/2,Math.max(0,base-y));
+    x.fillStyle=bHover===i?'#ffffff':blockColour(d.dt,T);x.beginPath();x.moveTo(x0,base);x.lineTo(x0,y+r);x.quadraticCurveTo(x0,y,x0+r,y);x.lineTo(x0+bw-r,y);x.quadraticCurveTo(x0+bw,y,x0+bw,y+r);x.lineTo(x0+bw,base);x.closePath();x.fill()});
+  const ty=Y(T);x.strokeStyle='#ffd23f';x.setLineDash([5,4]);x.lineWidth=1.5;x.beginPath();x.moveTo(pad.l,ty);x.lineTo(w-pad.r,ty);x.stroke();x.setLineDash([]);
+  x.fillStyle='#9a7aa5';x.textAlign='left';x.font='11px Segoe UI';x.fillText('#'+data[0].height,pad.l,h-6);x.textAlign='right';x.fillText('#'+data[data.length-1].height,w-pad.r,h-6);
+  if(bHover!=null&&data[bHover]){const d=data[bHover],px=pad.l+bHover*slot+slot/2,tip=$('btip');tip.innerHTML=`<b>${d.dt}s</b><br>block #${nf.format(d.height)}`;tip.style.left=px+'px';tip.style.top=Y(d.dt)+'px';tip.style.opacity=1}
+  else $('btip').style.opacity=0;
+}
+/* GPU temperature readings collected while this page is open (each one a real reading) */
+let tData=[],tHover=null,lim={reduce_c:90,resume_c:87,emergency_c:93,min_intensity:25},limKnown=false;
+function drawTemps(){
+  const c=$('tchart');if(!c.offsetParent)return;const {x,w,h}=setupCanvas(c),pad={l:40,r:10,t:8,b:16};x.clearRect(0,0,w,h);
+  const lo=40,hi=100,Y=v=>pad.t+(h-pad.t-pad.b)*(1-(v-lo)/(hi-lo));
+  x.font='10.5px Segoe UI';x.textAlign='right';x.textBaseline='middle';
+  [[lim.resume_c,'#ffd23f'],[lim.reduce_c,'#ff9f1c'],[lim.emergency_c,'#ff3b5c']].forEach(([v,col])=>{x.strokeStyle=col;x.globalAlpha=.6;x.setLineDash([4,4]);x.beginPath();x.moveTo(pad.l,Y(v)+.5);x.lineTo(w-pad.r,Y(v)+.5);x.stroke();x.setLineDash([]);x.globalAlpha=1;x.fillStyle=col;if(v!==lim.reduce_c)x.fillText(v+'°',pad.l-6,Y(v)+(v===lim.resume_c?6:-4))});
+  x.fillStyle='#9a7aa5';x.fillText('40°',pad.l-6,Y(40));
+  if(tData.length<2){x.textAlign='center';x.fillStyle='#9a7aa5';x.fillText(tData.length?'collecting readings…':'no temperature readings (needs nvidia-smi)',w/2,h/2);return}
+  const t0=tData[0][0],t1=tData[tData.length-1][0],X=t=>pad.l+(w-pad.l-pad.r)*((t-t0)/Math.max(1,t1-t0));
+  const g=x.createLinearGradient(0,Y(hi),0,Y(lo));g.addColorStop(0,'#ff3b5c');g.addColorStop((hi-lim.reduce_c)/(hi-lo),'#ff9f1c');g.addColorStop((hi-lim.resume_c)/(hi-lo),'#ffd23f');g.addColorStop(.6,'#3dffa0');g.addColorStop(1,'#19e3ff');
+  x.beginPath();tData.forEach((d,i)=>i?x.lineTo(X(d[0]),Y(d[1])):x.moveTo(X(d[0]),Y(d[1])));x.strokeStyle=g;x.lineWidth=2.5;x.lineJoin='round';x.stroke();
+  if(tHover!=null){let best=tData[0];for(const d of tData)if(Math.abs(X(d[0])-tHover)<Math.abs(X(best[0])-tHover))best=d;
+    const px=X(best[0]),py=Y(best[1]);x.beginPath();x.arc(px,py,5,0,7);x.fillStyle='#fff';x.fill();
+    const tip=$('ttip');tip.innerHTML=`<b>${best[1]}°C</b><br>${new Date(best[0]*1000).toLocaleTimeString()}`;tip.style.left=px+'px';tip.style.top=py+'px';tip.style.opacity=1}
+  else $('ttip').style.opacity=0;
+}
+$('tchart').addEventListener('mousemove',e=>{tHover=e.offsetX;drawTemps()});$('tchart').addEventListener('mouseleave',()=>{tHover=null;drawTemps()});
+$('bchart').addEventListener('mousemove',e=>{const n=bData.length;if(!n)return;const slot=(e.currentTarget.clientWidth-56)/n;bHover=Math.max(0,Math.min(n-1,Math.floor((e.offsetX-44)/slot)));drawBlocks()});
+$('bchart').addEventListener('mouseleave',()=>{bHover=null;drawBlocks()});
+addEventListener('resize',()=>{drawBlocks();drawTemps();buildGauges();updateGauges()});
+/* redraw charts whenever their panel changes size (the one-screen grid flexes) */
+{let rq=0;const ro=new ResizeObserver(()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;drawBlocks();drawTemps()})});['bchart','tchart'].forEach(id=>ro.observe($(id).parentElement))}
+
+/* ---------- car cockpit gauges (SVG; only the needle moves) ---------- */
+const SVGNS='http://www.w3.org/2000/svg';
+const el=(n,a,p)=>{const e=document.createElementNS(SVGNS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const P=(r,deg)=>[200+r*Math.sin(deg*Math.PI/180),215-r*Math.cos(deg*Math.PI/180)];
+const arc=(r,a0,a1)=>{const [x0,y0]=P(r,a0),[x1,y1]=P(r,a1);return `M${x0} ${y0}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1} ${y1}`};
+const G={};const START=-130,END=130;
+function makeGauge(id,o){
+  const svg=$(id);svg.replaceChildren();const ang=v=>START+(Math.max(o.min,Math.min(o.max,v))-o.min)/(o.max-o.min)*(END-START);
+  const defs=el('defs',{},svg);const gid=id+'g';const lg=el('linearGradient',{id:gid,x1:0,y1:0,x2:1,y2:0},defs);
+  (o.colors||['#19e3ff','#8a5cff','#ff2bd6']).forEach((c,i,a)=>el('stop',{offset:i/(a.length-1),'stop-color':c},lg));
+  el('circle',{cx:200,cy:215,r:178,fill:'none',stroke:'#1a0a1e','stroke-width':4},svg);
+  el('path',{d:arc(150,START,END),fill:'none',stroke:'#1e0c24','stroke-width':26,'stroke-linecap':'round'},svg);
+  if(o.zones)o.zones.forEach(([a,b,c])=>el('path',{d:arc(150,ang(a),ang(b)),fill:'none',stroke:c,'stroke-width':26,opacity:.9},svg));
+  else el('path',{d:arc(150,START,END),fill:'none',stroke:`url(#${gid})`,'stroke-width':26,'stroke-linecap':'round',opacity:.9},svg);
+  const N=o.ticks||10;
+  for(let i=0;i<=N*5;i++){const v=o.min+(o.max-o.min)*i/(N*5),a=ang(v),major=i%5===0,[x0,y0]=P(major?124:130,a),[x1,y1]=P(138,a);
+    el('line',{x1:x0,y1:y0,x2:x1,y2:y1,stroke:major?'#fff':'#7a5a86','stroke-width':major?3:1.5},svg);
+    if(major){const [tx,ty]=P(104,a);const t=el('text',{x:tx,y:ty+5,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#d3b3dc','font-family':'Segoe UI,Arial'},svg);t.textContent=(o.tick||(v=>nf.format(v)))(v)}}
+  if(o.marks)o.marks.forEach(([v,c,label])=>{const a=ang(v),[x0,y0]=P(164,a),[x1,y1]=P(176,a);el('line',{x1:x0,y1:y0,x2:x1,y2:y1,stroke:c,'stroke-width':4},svg);
+    const [tx,ty]=P(190,a);const t=el('text',{x:tx,y:ty+4,'text-anchor':'middle','font-size':11,'font-weight':800,fill:c,'font-family':'Segoe UI,Arial'},svg);t.textContent=label});
+  const ng=el('g',{class:'needle'},svg);ng.style.transformOrigin='200px 215px';ng.style.transform=`rotate(${START}deg)`;
+  el('path',{d:'M196 225 L200 70 L204 225 Z',fill:o.needle||'#ff2bd6'},ng);
+  el('circle',{cx:200,cy:215,r:18,fill:'#12051a',stroke:o.needle||'#ff2bd6','stroke-width':4},svg);
+  const vt=el('text',{x:200,y:318,'text-anchor':'middle','font-size':o.vsize||40,'font-weight':900,fill:'#fff','font-family':'Segoe UI,Arial'},svg);vt.textContent='–';
+  const st=el('text',{x:200,y:348,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#9a7aa5','font-family':'Segoe UI,Arial','letter-spacing':2},svg);st.textContent=o.sub||'';
+  G[id]={o,ang,ng,vt,st};
+}
+function setGauge(id,v,text,sub){const g=G[id];if(!g)return;const has=v!=null&&isFinite(v);
+  g.ng.style.transform=`rotate(${has?g.ang(v):START}deg)`;if(g.vt.textContent!==text)g.vt.textContent=text;if(sub!=null&&g.st.textContent!==sub)g.st.textContent=sub}
+let speedMax=0,powMax=0;
+function buildGauges(){
+  if(!document.body.classList.contains('car'))return;
+  const sm=niceMax(Math.max(10,peakRate*1.1));if(sm!==speedMax||!G.gSpeed){speedMax=sm;makeGauge('gSpeed',{min:0,max:sm,ticks:10,vsize:44,tick:v=>v>=1000?(v/1000)+'k':nf.format(v),sub:`H/s · scale 0–${nf.format(sm)} (auto)`,colors:['#19e3ff','#8a5cff','#ff2bd6','#ffd23f']})}
+  if(!G.gTemp||G.gTemp.lim!==JSON.stringify(lim)){makeGauge('gTemp',{min:30,max:100,ticks:7,needle:'#19e3ff',sub:'°C',
+    zones:[[30,lim.resume_c,'#19e3ff'],[lim.resume_c,lim.reduce_c,'#ffd23f'],[lim.reduce_c,lim.emergency_c,'#ff9f1c'],[lim.emergency_c,100,'#ff3b5c']],
+    marks:[[lim.resume_c,'#ffd23f',lim.resume_c+'°'],[lim.reduce_c,'#ff9f1c',lim.reduce_c+'°'],[lim.emergency_c,'#ff3b5c',lim.emergency_c+'°']]});G.gTemp.lim=JSON.stringify(lim)}
+  if(!G.gInt)makeGauge('gInt',{min:0,max:100,ticks:4,vsize:38,needle:'#b6ff3b',colors:['#3dffa0','#b6ff3b','#ffd23f'],marks:[[lim.min_intensity,'#9a7aa5','min']]});
+  const pm=niceMax(Math.max(50,peakW*1.2));if(pm!==powMax||!G.gPow){powMax=pm;makeGauge('gPow',{min:0,max:pm,ticks:4,vsize:38,needle:'#ffd23f',colors:['#ffd23f','#ff9f1c','#ff3b5c'],sub:'W · from nvidia-smi'})}
+}
+
+/* ---------- RAW POWER CORE: a visual effect driven by real readings ----------
+   size/speed = your hashrate vs your own session peak, x intensity; colour heat = GPU temperature.
+   Capped at 30 frames a second and drawn only when visible (never in Eco mode or when hidden). */
+let peakRate=0,peakW=0,energy=0,targetEnergy=0,heat=0,running=false;
+const cores=[{c:$('core'),dpr:1},{c:$('cpcore'),dpr:1}];
+const sparks=Array.from({length:70},(_,i)=>({a:Math.random()*6.283,r:.35+Math.random()*.6,s:.2+Math.random()*.9,z:Math.random()}));
+let lastFrame=0,t0=performance.now();
+function frame(now){
+  requestAnimationFrame(frame);
+  if(document.hidden||document.body.classList.contains('eco')||now-lastFrame<33)return;
+  lastFrame=now;energy+=(targetEnergy-energy)*.06;const t=(now-t0)/1000;
+  for(const k of cores){const c=k.c;if(!c.offsetParent)continue;const r=c.getBoundingClientRect();if(r.width<10)continue;
+    if(c.width!==Math.round(r.width)||c.height!==Math.round(r.height)){c.width=Math.round(r.width);c.height=Math.round(r.height)}
+    drawCore(c.getContext('2d'),c.width,c.height,t)}
+}
+function drawCore(x,w,h,t){
+  const cx=w/2,cy=h/2,R=Math.min(w,h)*.46,E=energy,hueBase=(t*25)%360,hot=heat; /* hot 0..1 */
+  x.globalCompositeOperation='source-over';x.fillStyle='rgba(6,1,10,.32)';x.fillRect(0,0,w,h);   /* trails */
+  x.globalCompositeOperation='lighter';
+  const hue=i=>(hueBase+i*60)*(1-hot)+(hot*(10+i*8));       /* psychedelic cycle, pulled towards red/orange when hot */
+  /* glow */
+  const pr=R*(.18+.22*E)*(1+.06*Math.sin(t*(3+E*9)));
+  const g=x.createRadialGradient(cx,cy,0,cx,cy,pr*3.2);g.addColorStop(0,`hsla(${hue(0)},100%,70%,${.4+.3*E})`);g.addColorStop(.35,`hsla(${hue(1)},100%,55%,${.18+.22*E})`);g.addColorStop(1,'hsla(0,0%,0%,0)');
+  x.fillStyle=g;x.beginPath();x.arc(cx,cy,pr*3.2,0,6.283);x.fill();
+  /* rings */
+  for(let i=0;i<5;i++){const rr=R*(.3+i*.14),sp=(.2+E*2.2)*(i%2?1:-1)*(1+i*.15),a0=t*sp+i,dash=3+i*2;
+    x.strokeStyle=`hsla(${hue(i)},100%,62%,${.25+.55*E})`;x.lineWidth=1.5+E*2.5;x.setLineDash([dash*4,dash*3]);x.beginPath();x.arc(cx,cy,rr,a0,a0+Math.PI*(1.1+E*.8));x.stroke()}
+  x.setLineDash([]);
+  /* orbiting sparks */
+  for(const p of sparks){p.a+=.004+.05*E*p.s;const rr=R*p.r*(1+.08*Math.sin(t*2+p.z*9));const px=cx+Math.cos(p.a)*rr,py=cy+Math.sin(p.a)*rr*.92;
+    x.fillStyle=`hsla(${hue(p.z*5)},100%,70%,${.25+.7*E})`;x.beginPath();x.arc(px,py,1+2.2*E*p.s,0,6.283);x.fill()}
+  /* lightning: more bolts with more power */
+  const bolts=running?Math.round(1+E*7):0;
+  for(let b=0;b<bolts;b++){if(Math.random()>.55+E*.4)continue;let a=Math.random()*6.283,px=cx,py=cy;x.beginPath();x.moveTo(px,py);
+    const steps=7+(Math.random()*5|0),len=R*(.6+.4*Math.random());
+    for(let s=1;s<=steps;s++){const d=len*s/steps;a+=(Math.random()-.5)*.7;px=cx+Math.cos(a)*d+(Math.random()-.5)*8;py=cy+Math.sin(a)*d+(Math.random()-.5)*8;x.lineTo(px,py)}
+    x.strokeStyle=`hsla(${hue(b)},100%,${80-hot*20}%,.9)`;x.lineWidth=1+E*2;x.stroke()}
+  /* core */
+  const cg=x.createRadialGradient(cx,cy,0,cx,cy,pr);cg.addColorStop(0,'rgba(255,255,255,.95)');cg.addColorStop(.5,`hsla(${hue(2)},100%,70%,.8)`);cg.addColorStop(1,'hsla(0,0%,0%,0)');
+  x.fillStyle=cg;x.beginPath();x.arc(cx,cy,pr,0,6.283);x.fill();
+  x.globalCompositeOperation='source-over';
+}
+requestAnimationFrame(frame);
+
+/* ---------- confetti + toast ---------- */
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const cols=['#ff2bd6','#ffd23f','#19e3ff','#3dffa0','#ffffff','#8a5cff','#ff9f1c'];
+  const Pc=Array.from({length:180},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*17,vy:Math.random()*-15-4,s:Math.random()*7+4,c:cols[Math.random()*cols.length|0],r:Math.random()*6,vr:(Math.random()-.5)*.3}));
+  let f=0;(function tick(){x.clearRect(0,0,c.width,c.height);Pc.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++f<170)requestAnimationFrame(tick);else x.clearRect(0,0,c.width,c.height)})();
+}
+let toastT;function toast(t,b,kind){$('toastT').textContent=t;$('toastB').textContent=b;$('toast').classList.toggle('welcome',kind==='welcome');$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('show'),5000)}
+
+/* ---------- data ---------- */
+let info=null,miner=null,lastTip=null,lastFound=null,myAddr='',lastBlockTime=0,feedKeys=new Set(),busy=false,addrTouched=false,gpuRep=null;
+/* mining mode: SOLO (blocks pay you directly) or POOL (mine on the pool). Remembered in this browser. */
+let mode='solo';try{mode=localStorage.getItem('shame-mine-mode')==='pool'?'pool':'solo'}catch(e){}
+function showMode(m){for(const [s,p] of [['mSolo','mPool'],['cpSolo','cpPool']]){$(s).setAttribute('aria-pressed',m==='solo');$(p).setAttribute('aria-pressed',m==='pool')}}
+const MODE_HINT={pool:'Mines on your pool if it runs on this PC, otherwise the official pool',solo:'Blocks you find pay the payout address directly'};
+function showRef(m){const r=$('refby');if(r)r.hidden=m!=='pool'}
+try{const v=localStorage.getItem('shame-ref-by');if(v)$('refby').value=v}catch(e){}
+$('refby').addEventListener('input',()=>{try{localStorage.setItem('shame-ref-by',$('refby').value.trim())}catch(e){}});
+function pickMode(m){if(miner&&miner.running)return;mode=m;showRef(m);setTimeout(()=>{if(m==='pool')refreshPoolMe();else refreshMiner()},0);try{localStorage.setItem('shame-mine-mode',m)}catch(e){}showMode(m);setText('merr','');setText('poolline',MODE_HINT[m]);
+  const k=m==='pool'?'Shares accepted':'Blocks found';setText('foundK',k);setText('cp_foundK',k)}
+async function j(u,o){const r=await fetch(u,o);const d=await r.json();if(!r.ok)throw new Error(d.error||r.statusText);return d}
+const light=(id,on,blink)=>{const e=$(id);e.classList.toggle('on',!!on);e.classList.toggle('blink',!!(on&&blink))};
+
+async function refreshInfo(){
+  try{
+    info=await j('/info');
+    $('live').classList.remove('off');setText('livetxt',`LIVE · ${info.network}`);light('wl_live',true);
+    animate('t_height',info.height);setText('t_net',info.network);
+    setText('t_nh',rateFmt(info.network_hashrate));setText('t_diff',new Intl.NumberFormat(undefined,{maximumFractionDigits:3}).format(info.difficulty));
+    {const rv=shame(info.block_reward_fmt).replace(' SHAME','').split('.');const e=$('t_rew');e.textContent=rv[0];if(rv[1]){const sm=document.createElement('span');sm.style.cssText='display:block;font-size:11px;font-weight:700;opacity:.8;line-height:1.1';sm.textContent='.'+rv[1];e.appendChild(sm)}e.title=info.block_reward_fmt}
+    if(info.next_halving_height)setText('t_rewsub',`SHAME · halves every 2 years · next at block #${nf.format(info.next_halving_height)}`);
+    animate('t_mem',info.mempool);animate('t_peers',info.connected_nodes??0);setText('k_nodes',nf.format(info.connected_nodes??0));light('wl_link',(info.connected_nodes??0)>0);
+    setText('t_peerlist','known peers: '+nf.format(info.known_peers??(info.peers||[]).length));
+    setText('supply',shame(info.supply_fmt).replace(' SHAME',''));setText('smax','of 900 trillion');
+    const pct=info.supply_pct;$('sbar').style.width=pct+'%';$('cp_fuel').style.width=pct+'%';$('sbar').parentElement.setAttribute('aria-valuenow',pct.toFixed(6));
+    const ptxt=(pct<=0?'0':pct>=1?pct.toFixed(2):pct.toFixed(Math.min(12,2-Math.floor(Math.log10(pct)))))+'% mined';
+    setText('spct',ptxt);setText('cp_supply',ptxt);setText('cp_reward','mined '+shame(info.supply_fmt).replace(' SHAME',''));
+    animate('feein',info.next_dev_fee_in);$('feering').style.strokeDashoffset=314*(info.next_dev_fee_in/info.dev_fee_interval);
+    setText('feeinfo',`${shame(info.dev_fee_fmt)} + network fees saved so far (${shame(info.network_fees_pending_fmt||'0 SHAME')}), paid together every ${info.dev_fee_interval} blocks → developer`);
+    setText('cp_fee',`${nf.format(info.next_dev_fee_in)} blocks`);light('wl_dev',info.next_dev_fee_in<=5,true);
+    setText('cp_height','#'+nf.format(info.height));
+    renderHalving();
+    if(info.tip!==lastTip){if(lastTip){const l=document.querySelector('.logo');l.classList.remove('spin');void l.getBoundingClientRect();l.classList.add('spin')}lastTip=info.tip;await refreshBlocks()}
+  }catch(e){$('live').classList.add('off');setText('livetxt','Node offline');light('wl_live',false)}
+}
+function renderHalving(){
+  if(!info||!info.halving_interval)return;
+  const H=info.halving_interval,era=info.halving_era,next=info.next_halving_height,height=info.height,T=info.target_block_time||30;
+  const done=Math.max(0,height-era*H),left=Math.max(0,next-height),pct=Math.min(100,done/H*100);
+  setText('h_era',`period ${nf.format(era+1)}`);setText('h_years',`years ${era*2}–${era*2+2}`);
+  animate('h_left',left);$('h_bar').style.width=pct+'%';
+  setText('h_pct',`${pct<1&&pct>0?pct.toFixed(4):pct.toFixed(2)}% of this 2-year period mined`);setText('h_next',`block #${nf.format(next)}`);
+  setText('h_reward',shame(info.block_reward_fmt).replace(' SHAME',''));
+  try{setText('h_after',fromBlush(toBlush(info.block_reward_fmt)>>1n).replace(' SHAME',''))}catch(e){setText('h_after','–')}
+  setText('h_eta',`≈ ${dur(left*T)} (est.)`);setText('cp_halving',`${nf.format(left)} blocks`);
+}
+async function refreshBlocks(){
+  const r=await j('/recent?count=31');const bl=r.blocks;if(!bl.length)return;
+  lastBlockTime=bl[0].timestamp;const T=(info&&info.target_block_time)||30;
+  const asc=[...bl].reverse();bData=[];for(let i=1;i<asc.length;i++)if(asc[i].height>1)bData.push({height:asc[i].height,dt:Math.max(0,asc[i].timestamp-asc[i-1].timestamp)});drawBlocks();
+  if(bData.length){const d=bData.map(b=>b.dt);setText('b_avg',(d.reduce((a,b)=>a+b,0)/d.length).toFixed(1)+' s');setText('b_min',Math.min(...d)+' s');setText('b_max',Math.max(...d)+' s')}
+  const feed=$('feed');const first=feedKeys.size===0;const dts={};bData.forEach(b=>dts[b.height]=b.dt);
+  renderRiver(bl,dts,T);
+  for(const b of [...bl].reverse()){
+    if(feedKeys.has(b.hash))continue;feedKeys.add(b.hash);
+    if(!first&&b.height>0)celebrate(b);
+    const mine=myAddr&&b.miner===myAddr,e=document.createElement('div');e.className='blk'+(first?'':' new');
+    if(dts[b.height]!=null)e.style.setProperty('--bc',blockColour(dts[b.height],T));
+    e.innerHTML=`<div class="h">#${nf.format(b.height)}</div><div><div class="hash"></div><div class="meta"></div></div><div class="amt"></div>`;
+    e.querySelector('.hash').textContent=b.hash;
+    const meta=e.querySelector('.meta');meta.textContent=`${new Date(b.timestamp*1000).toLocaleString()} · ${b.txs} tx · miner ${String(b.miner).slice(0,12)}…`;
+    if(mine)meta.insertAdjacentHTML('beforeend','<span class="badge me">YOURS</span>');if(b.dev_fee)meta.insertAdjacentHTML('beforeend','<span class="badge dev">DEV FEE</span>');
+    e.querySelector('.amt').textContent=shame(b.reward_fmt);
+    feed.prepend(e);if(!first)setTimeout(()=>e.classList.remove('new'),4000);
+  }
+  while(feed.children.length>30)feed.lastChild.remove();
+}
+function gpuReading(){ /* the newest real nvidia-smi reading we have */
+  if(miner&&miner.gpu&&miner.gpu.reading)return miner.gpu.reading;
+  if(gpuRep&&gpuRep.nvidia&&gpuRep.nvidia[0])return gpuRep.nvidia[0];return null}
+async function refreshMiner(){
+  try{miner=await j('/miner')}catch(e){return}
+  const on=!!miner.running;running=on;
+  for(const [b,t] of [['power','ptxt'],['cpPower','cpPtxt']]){const p=$(b);p.classList.toggle('on',on);p.setAttribute('aria-pressed',on);setText(t,on?'STOP':'START')}
+  const wasMode=mode;if(on&&miner.mode)mode=miner.mode==='pool'?'pool':'solo';
+  showMode(mode);for(const b of ['mSolo','mPool','cpSolo','cpPool'])$(b).disabled=on;
+  const pm=mode==='pool';
+  setText('foundK',pm?'Shares accepted':'Blocks found');setText('cp_foundK',pm?'Shares accepted':'Blocks found');
+  const pl=on&&pm?`On pool ${String(miner.pool||miner.pool_url||'').replace('stratum+tcp://','')}${miner.connected===false?' · connecting…':''}${miner.shares_rejected?' · '+nf.format(miner.shares_rejected)+' rejected':''}`:MODE_HINT[pm?'pool':'solo'];
+  setText('poolline',pl);$('poolline').title=on&&pm?`${miner.pool||miner.pool_url||''} (${miner.pool_where||''})`:pl;
+  setText('mstate',miner.state+(on?(pm?' · POOL':' · SOLO'):''));const cs=$('cp_state');cs.textContent=on?'MINING':String(miner.state||'stopped').toUpperCase();cs.className='cstate '+(on?'on':'off');
+  $('intensity').disabled=on;$('payout').disabled=on;
+  if(on&&miner.gpu){$('intensity').value=miner.gpu.intensity;setText('ival',miner.gpu.intensity)}
+  if(miner.gpu&&miner.gpu.limits){lim=miner.gpu.limits;limKnown=true}
+  renderGpu();
+  const measured=(miner.history||[]).length>0,rate=on?Number(miner.hashrate)||0:0;
+  if(on&&!measured){setText('myrate','measuring…');setText('coreRate','measuring…')}
+  else{animate('myrate',rate,v=>nf1.format(v));setText('coreRate',nf1.format(rate))}
+  const fv=pm?(miner.shares_accepted||0):(miner.found||0);
+  animate('found',fv);setText('uptime',on?hms(miner.uptime):'–');setText('cp_found',nf.format(fv));
+  if(!pm){payAt=0;$('earnedK').title='';setText('earnedK','Earned this session');setText('cp_earnedK','Earned');setText('earned',shame(miner.earned_fmt));setText('cp_earned',shame(miner.earned_fmt));$('earnedSub').hidden=true}
+  if(!addrTouched&&(miner.address||miner.default_address)){$('payout').value=miner.address||miner.default_address}
+  const wasAddr=myAddr;myAddr=miner.address||$('payout').value.trim();
+  /* first look at the node, or the mode/address changed: redraw now instead of waiting for the next 10 s refresh */
+  if(myAddr!==wasAddr&&pmLast)renderPoolMiners(pmLast);
+  if(pm&&(mode!==wasMode||myAddr!==wasAddr||!payAt))refreshPoolMe();
+  const ctl=!!miner.can_control;$('power').disabled=!ctl;$('cpPower').disabled=!ctl;
+  if(!ctl)setText('merr','Miner controls only work on the PC running this node.');
+  else if(miner.error)setText('merr',miner.error);
+  else if(on)setText('merr','');
+  hData=miner.history||[];
+  for(const d of hData)peakRate=Math.max(peakRate,d[1]);
+  /* share of the network (estimate: the network hashrate itself is estimated) */
+  const net=info?Number(info.network_hashrate):0;
+  if(on&&measured&&net>0){const share=Math.min(100,rate/net*100),T=(info.target_block_time||30);
+    setText('t_share',share.toFixed(share<1?3:1)+'%');setText('t_shareS',`≈ ${(share/100*3600/T).toFixed(2)} blocks per hour (estimate)`)}
+  else{setText('t_share','–');setText('t_shareS','estimate · while mining')}
+  /* power core and gauges */
+  const intens=on&&miner.gpu?miner.gpu.effective_intensity:0;
+  targetEnergy=on?Math.max(.12,(peakRate>0?rate/peakRate:0.5))*(intens/100):0;
+  updateGauges();
+  if(lastFound!==null&&miner.found>lastFound&&miner.last_block&&pm){
+    blast('POOL BLOCK!',`Your share solved block #${nf.format(miner.last_block.height)}`,'The pool shares the reward · see your pool balance');setTimeout(refreshGlory,1500)}
+  lastFound=miner.found;
+  if(myAddr!==gloryAddr){refreshGlory();if(rvArgs)renderRiver(...rvArgs)}
+}
+function updateGauges(){
+  const on=!!(miner&&miner.running),rate=on?Number(miner.hashrate)||0:0,rd=gpuReading();
+  const temp=miner&&miner.gpu&&miner.gpu.temp_c!=null?miner.gpu.temp_c:(rd?rd.temp_c:null);
+  const watts=rd&&rd.power_w!=null?rd.power_w:null,util=rd&&rd.util_pct!=null?rd.util_pct:null;
+  const intens=on&&miner.gpu?miner.gpu.effective_intensity:null;
+  if(watts!=null)peakW=Math.max(peakW,watts);
+  heat=temp==null?0:Math.max(0,Math.min(1,(temp-60)/(lim.emergency_c-60)));
+  /* text readouts */
+  setText('coreW',watts!=null?nf1.format(watts)+' W':'n/a');setText('coreT',temp!=null?Math.round(temp)+'°C':'n/a');setText('coreI',intens!=null?intens+'%':'–');
+  setText('coreSub',on?'H/s · LIVE':'H/s · press START');
+  setText('t_watts',watts!=null?nf1.format(watts)+' W':'n/a');setText('t_wattsS',watts!=null?`from nvidia-smi${util!=null?' · GPU '+util+'% busy':''}`:'needs nvidia-smi (NVIDIA driver)');
+  setText('th_temp',temp!=null?temp+'°C':'n/a');setText('th_power',watts!=null?nf1.format(watts)+' W':'n/a');setText('th_util',util!=null?util+'%':'n/a');
+  setText('th_eff',intens!=null?intens+'%'+(miner.gpu.intensity>intens?' (cooling)':''):'–');
+  setText('th_note',miner&&miner.gpu&&miner.gpu.thermal_note?miner.gpu.thermal_note:(temp!=null?'heat guard watching':'no temperature reading'));
+  const pos=v=>Math.max(0,Math.min(100,(v-30)/70*100));
+  const tm=$('thermo');tm.style.setProperty('--zr',pos(lim.resume_c)+'%');tm.style.setProperty('--zl',pos(lim.reduce_c)+'%');tm.style.setProperty('--ze',pos(lim.emergency_c)+'%');
+  [['z_r',lim.resume_c],['z_l',lim.reduce_c],['z_e',lim.emergency_c]].forEach(([id,v])=>setText(id,v+'°C'));
+  $('th_mk').style.left=temp!=null?pos(temp)+'%':'0%';$('th_mk').style.opacity=temp!=null?1:.25;
+  if(temp!=null){const now=Math.floor(Date.now()/1000);if(!tData.length||tData[tData.length-1][0]!==now)tData.push([now,temp]);if(tData.length>360)tData.shift()}
+  drawTemps();
+  /* cockpit */
+  const cooling=!!(on&&miner.gpu&&miner.gpu.intensity>miner.gpu.effective_intensity),emerg=temp!=null&&temp>=lim.emergency_c;
+  light('wl_mine',on);light('wl_gpu',gpuRep&&gpuRep.ok||on);light('wl_cool',cooling,false);light('wl_emerg',emerg||(miner&&miner.gpu&&/EMERGENCY/.test(miner.gpu.thermal_note||'')),true);
+  if(!document.body.classList.contains('car'))return;
+  buildGauges();
+  setGauge('gSpeed',rate,on?nf1.format(rate):'0.0');
+  setGauge('gTemp',temp,temp!=null?Math.round(temp)+'°':'n/a',temp==null?'no reading':(emerg?'OVERHEAT · PAUSED':cooling?'COOLING':'°C'));
+  setGauge('gInt',intens,intens!=null?intens+'%':'–',on?(cooling?'reduced by heat guard':'chosen '+miner.gpu.intensity+'%'):'not mining');
+  setGauge('gPow',watts,watts!=null?nf1.format(watts):'n/a');
+}
+$('intensity').addEventListener('input',e=>setText('ival',e.target.value));
+async function checkGpu(refresh){try{gpuRep=await j('/gpu'+(refresh?'?refresh=1':''))}catch(e){gpuRep={ok:false,reason:e.message}}if(gpuRep.limits&&!limKnown)lim=gpuRep.limits;renderGpu();updateGauges()}
+function renderGpu(){const e=$('gpuline');const live=miner&&miner.running&&miner.device_type==='gpu'&&miner.gpu;
+  const chip=t=>{const s=document.createElement('span');s.className='chip';s.textContent=t;return s};const span=(t,c)=>{const s=document.createElement('span');if(c)s.className=c;s.textContent=t;return s};
+  e.replaceChildren();
+  if(live){const g=miner.gpu;e.append(span('● GPU MINING','ok'),chip(g.device||'GPU'),chip(g.temp_c!=null?Math.round(g.temp_c)+'°C':'temp n/a'),chip(`intensity ${g.effective_intensity}%${g.effective_intensity<g.intensity?' (cooling)':''}`));if(g.thermal_note)e.append(span(g.thermal_note));return}
+  if(!gpuRep){e.textContent='Checking for a GPU…';return}
+  const at=gpuRep.checked_at?` (reading at ${new Date(gpuRep.checked_at*1000).toLocaleTimeString()})`:'';
+  if(gpuRep.ok){const d=gpuRep.devices[0],n=gpuRep.nvidia&&gpuRep.nvidia[0];e.append(span('✓ GPU detected','ok'),chip(d.name),chip(d.global_mem_mb+' MB'));
+    if(n){e.append(chip(n.temp_c!=null?n.temp_c+'°C'+at:'temp n/a'),chip('driver '+n.driver))}else e.append(span('(nvidia-smi not found: no temperature guard readings)'));e.append(span('It will self-test SHAMEHASH before mining.'))}
+  else e.append(span('✗ GPU not ready','no'),span(`${gpuRep.reason||''} ${gpuRep.install_hint||''}`))}
+checkGpu(true);
+$('payout').addEventListener('input',()=>addrTouched=true);
+async function togglePower(){
+  if(busy)return;busy=true;['power','cpPower'].forEach(b=>$(b).classList.add('busy'));setText('merr','');
+  try{
+    if(miner&&miner.running)await j('/miner/stop',{method:'POST',body:'{}'});
+    else{const address=$('payout').value.trim();if(!address)throw new Error('Enter a payout address, or load a wallet in the Wallet Manager first.');
+      await checkGpu(true);if(!gpuRep.ok)throw new Error('GPU not detected, so mining was not started (see the GPU line).');
+      await j('/miner/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({address,device:'gpu',mode,intensity:+$('intensity').value,ref:mode==='pool'?$('refby').value.trim():''})});lastFound=0}
+  }catch(e){setText('merr',e.message);if(document.body.classList.contains('car'))toast('Miner',e.message)}
+  busy=false;['power','cpPower'].forEach(b=>$(b).classList.remove('busy'));refreshMiner();
+}
+$('power').addEventListener('click',togglePower);$('cpPower').addEventListener('click',togglePower);
+for(const [id,m] of [['mSolo','solo'],['mPool','pool'],['cpSolo','solo'],['cpPool','pool']])$(id).addEventListener('click',()=>pickMode(m));
+showMode(mode);showRef(mode);
+let mTick=Date.now();
+setInterval(()=>{if(lastBlockTime){const a=ago(Date.now()/1000-lastBlockTime);setText('ago',a);setText('cp_ago',a)}fortuneTick();if(miner&&miner.running&&miner.uptime!=null)setText('uptime',hms(miner.uptime+(Date.now()-mTick)/1000))},1000);
+/* connected nodes: every value from other nodes is shown as plain text (textContent) */
+async function refreshNodes(){
+  let d;try{d=await j('/peers')}catch(e){return}
+  setText('nodesub',`${nf.format(d.connected_count)} connected · ${nf.format(d.known_peers_count)} known · this node ${d.node_id}`);
+  const tb=$('nodebody');tb.replaceChildren();
+  if(!d.connected.length){const tr=tb.insertRow(),td=tr.insertCell();td.colSpan=6;td.className='muted';td.textContent='No other nodes connected right now. Nodes find each other through the official node list on bdude.tail08d105.ts.net.';return}
+  for(const r of d.connected){
+    const tr=tb.insertRow();
+    const cells=[r.node_id||'–',null,r.height==null?'–':nf.format(r.height),r.seconds_ago+' s ago',[r.address,r.ip&&r.address?'('+r.ip+')':r.ip].filter(Boolean).join(' ')||'–',r.version||'–'];
+    cells.forEach((v,i)=>{const td=tr.insertCell();if(i===2)td.className='r';
+      if(i===1){const b=document.createElement('span');b.className='dir '+(['both','inbound','outbound'].includes(r.direction)?r.direction:'');b.textContent=r.direction;td.appendChild(b)}
+      else td.textContent=v});
+  }
+}
+async function loop(){await refreshInfo();await refreshMiner();await refreshNodes();mTick=Date.now()}
+let gpuTimer=setInterval(()=>{if(!(miner&&miner.running)&&!document.hidden)checkGpu(false)},15000); /* idle readings (cached 15 s by the node) */
+/* hidden or minimised: stop animations and poll gently (mining is unaffected) */
+
+/* ---------- miners on the pool ---------- */
+const EXPLORER='https://bdude.tail08d105.ts.net/explorer';
+const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shortA=a=>a.length>20?a.slice(0,9)+'…'+a.slice(-7):a;
+/* unpaid shown to the whole SHAME so the row fits; the exact amount is in the tooltip */
+const wholeShame=f=>{const i=String(f||'').replace(/[^0-9.]/g,'').split('.')[0];return i?BigInt(i).toLocaleString('en-US'):'–'};
+let pmSig='';
+function pmRowHTML(m,i){
+  const me=myAddr&&m.address===myAddr,fresh=m.last_share&&(Date.now()/1000-m.last_share)<90,medal=['gold','silver','bronze'][i]||'';
+  return `<div class="pmrow pmline${me?' me':''}${medal?' '+medal:''}" data-a="${m.address}"><span class="rk">${i<3?`<span class="medal" title="${['Champion','Second','Third'][i]} of the pool">${['🥇','🥈','🥉'][i]}</span>`:i+1}</span>`+
+    `<span class="a"><span class="live${fresh||!m.last_share?'':' idle'}" title="${fresh?'sent a share in the last 90 s':m.last_share?'no share in the last 90 s':''}"></span><a href="${EXPLORER}#address/${m.address}" target="_blank" rel="noopener" title="${m.address}">${shortA(m.address)}</a>${me?'<span class="you">YOU</span>':''}</span>`+
+    `<span class="r f-rate">${rateFmt(m.hashrate)}</span><span class="r f-share">${m.share_percent.toFixed(m.share_percent<10?2:1)}%</span>`+
+    `<span class="r pmw f-w">${nf.format(m.workers)}</span><span class="r pmu f-u" title="${escH(m.unpaid_fmt||'')}">${wholeShame(m.unpaid_fmt)}</span></div>`}
+let pmLast=null;
+function renderPoolMiners(d){
+  pmLast=d;
+  const wrap=$('pm_wrap'),track=$('pm_track');
+  if(!d.online){pmSig='';setText('k_miners','–');track.className='pmtrack';track.innerHTML=`<div class="pmempty">${escH(d.message||'No pool found.')}</div>`;setText('pm_now','pool offline');
+    ['pm_rate','pm_miners','pm_workers','pm_blocks'].forEach(id=>setText(id,'–'));return}
+  const p=d.pool||{},ms=d.miners||[];
+  setText('k_miners',nf.format(p.miners||ms.length));welcomePool(ms);
+  setText('pm_now',`${p.name||'pool'} · ${d.source}`);$('pm_now').title=p.stratum||'';
+  setText('pm_rate',rateFmt(p.hashrate));setText('pm_miners',nf.format(p.miners||ms.length));setText('pm_workers',nf.format(p.workers||0));setText('pm_blocks',nf.format(p.blocks_found||0));
+  if(!ms.length){pmSig='';track.className='pmtrack';track.innerHTML='<div class="pmempty">Nobody is mining on the pool right now.<br>Press START in POOL mode to be the first.</div>';return}
+  const sig=ms.map(m=>m.address).join(',')+'|'+myAddr;
+  if(sig===pmSig){            /* same miners in the same order: update the numbers in place so the scroll never jumps */
+    ms.forEach(m=>track.querySelectorAll(`[data-a="${m.address}"]`).forEach(r=>{
+      r.querySelector('.f-rate').textContent=rateFmt(m.hashrate);r.querySelector('.f-share').textContent=m.share_percent.toFixed(m.share_percent<10?2:1)+'%';
+      r.querySelector('.f-w').textContent=nf.format(m.workers);const u=r.querySelector('.f-u');u.textContent=wholeShame(m.unpaid_fmt);u.title=m.unpaid_fmt||'';
+      const fresh=m.last_share&&(Date.now()/1000-m.last_share)<90;r.querySelector('.live').className='live'+(fresh||!m.last_share?'':' idle')}));return}
+  pmSig=sig;
+  const rows=ms.map(pmRowHTML).join('');
+  track.className='pmtrack';track.innerHTML=`<div>${rows}</div>`;
+  if(track.scrollHeight>wrap.clientHeight+4){   /* longer than the panel: roll it, with a second copy for a seamless loop */
+    track.innerHTML=`<div>${rows}</div><div class="dup" aria-hidden="true">${rows}</div>`;
+    track.style.setProperty('--pmdur',Math.max(12,ms.length*2.4)+'s');track.className='pmtrack roll'}
+}
+async function refreshPoolMiners(){try{const r=await fetch('/poolminers',{cache:'no-store'});if(r.ok)renderPoolMiners(await r.json())}catch(e){}}
+refreshPoolMiners();setInterval(()=>{if(!document.hidden)refreshPoolMiners()},10000);
+/* ---------- your pool earnings (POOL mode): what the pool holds for your address ---------- */
+const ADDR_RE=/^S[1-9A-HJ-NP-Za-km-z]{25,40}$/;
+async function refreshPoolMe(){
+  if(mode!=='pool')return;
+  const a=String((running?myAddr:$('payout').value)||myAddr||'').trim(),sub=$('earnedSub');
+  setText('earnedK','Your pool balance (unpaid)');setText('cp_earnedK','Pool unpaid');sub.hidden=false;
+  if(!ADDR_RE.test(a)){payAt=0;setText('earned','–');setText('cp_earned','–');setText('earnedSub','Enter your payout address to see your pool earnings');return}
+  let d;try{const r=await fetch('/poolme?address='+encodeURIComponent(a),{cache:'no-store'});d=await r.json()}catch(e){return}
+  if(mode!=='pool')return;
+  if(!d.online){payAt=0;setText('earned','–');setText('cp_earned','–');setText('earnedSub',d.message||'Pool not reachable');sub.title='';return}
+  setText('earned',shame(d.balance_fmt));setText('cp_earned',shame(d.balance_fmt));
+  payNote=d.payout_note||'';payAt=Date.now()+(d.next_payout_in||0)*1000;payTick();
+  $('earnedK').title=(payNote?'Payout waiting: '+payNote+'. ':'')+`The pool pays every ${Math.round((d.payout_interval||600)/60)} minutes. `+
+    `Your share of a pool block moves from "confirming" to unpaid after ${d.confirmations_to_credit||12} confirmations; "confirming" always holds the newest pool blocks, so it stays about the same size.`;
+  setText('earnedSub',`${wholeShame(d.immature_fmt)} confirming · ${wholeShame(d.paid_fmt)} paid out`);
+  sub.title=`Confirming: ${shame(d.immature_fmt)}. Paid out: ${shame(d.paid_fmt)}. From the ${d.source}. Unpaid is sent automatically once it reaches ${shame(d.min_payout_fmt)}. `+
+    `Confirming = your share of pool blocks still waiting for 12 confirmations.`+(d.payments.length?` Last payment: ${shame(d.payments[0].amount_fmt)}.`:'')}
+let payAt=0,payNote='';
+function payTick(){ /* the label counts down to the pool's next payout, or says why it is waiting */
+  if(mode!=='pool'||!payAt)return;
+  const left=Math.max(0,Math.round((payAt-Date.now())/1000));
+  const t=payNote?'Unpaid · payout waiting ⓘ':left>0?`Unpaid · next payout ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:'Unpaid · paying now…';
+  setText('earnedK',t);setText('cp_earnedK',payNote?'Pool unpaid · waiting':'Pool unpaid')}
+setInterval(payTick,1000);
+refreshPoolMe();setInterval(()=>{if(!document.hidden)refreshPoolMe()},10000);
+let pmeT=null;$('payout').addEventListener('input',()=>{clearTimeout(pmeT);pmeT=setTimeout(refreshPoolMe,600)});
+addEventListener('resize',()=>{pmSig='';refreshPoolMiners()});
+let timer=null;function schedule(){clearInterval(timer);timer=setInterval(loop,document.hidden?10000:2000)}
+document.addEventListener('visibilitychange',()=>{document.body.classList.toggle('paused',document.hidden);schedule();if(!document.hidden){loop();drawBlocks();drawTemps()}});
+const ecoBtn=$('eco');function setEco(on){document.body.classList.toggle('eco',on);ecoBtn.setAttribute('aria-pressed',on);try{localStorage.setItem('shameEco',on?'1':'0')}catch(e){}}
+ecoBtn.addEventListener('click',()=>setEco(!document.body.classList.contains('eco')));
+try{setEco(localStorage.getItem('shameEco')==='1')}catch(e){}
+/* views: psychedelic dashboard or car cockpit (open /#cockpit to go straight to it) */
+let wakeLock=null;
+async function setView(car){
+  document.body.classList.toggle('car',car);$('vDash').setAttribute('aria-pressed',!car);$('vCar').setAttribute('aria-pressed',car);
+  try{localStorage.setItem('shameView',car?'car':'dash')}catch(e){}
+  if(car!==(location.hash==='#cockpit'))history.replaceState(null,'',car?'#cockpit':location.pathname+location.search);
+  if(car){buildGauges();updateGauges();try{if('wakeLock' in navigator&&!wakeLock)wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
+  else{try{if(wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}requestAnimationFrame(()=>{drawBlocks();drawTemps()})}
+}
+$('vDash').addEventListener('click',()=>setView(false));$('vCar').addEventListener('click',()=>setView(true));
+$('fsBtn').addEventListener('click',()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}});
+addEventListener('hashchange',()=>setView(location.hash==='#cockpit'));
+{let v='dash';try{v=localStorage.getItem('shameView')||'dash'}catch(e){}setView(location.hash==='#cockpit'||(!location.hash&&v==='car'))}
+/* =====================================================================
+   GLORY (4.0.1) - every number below is a real reading from this node,
+   the chain, the pool, the GitHub API or the official website.
+   ===================================================================== */
+
+/* ---------- gong: a struck-metal sound made on the spot (no sound file) ---------- */
+let gongOn=true;try{gongOn=localStorage.getItem('shameGong')!=='0'}catch(e){}
+let actx=null;
+function audio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}return actx}
+addEventListener('pointerdown',audio,{once:true});addEventListener('keydown',audio,{once:true});
+function gong(){
+  if(!gongOn)return;const a=audio();if(!a||a.state!=='running')return;
+  const t=a.currentTime,out=a.createGain();out.gain.value=.55;out.connect(a.destination);
+  const comp=a.createDynamicsCompressor();comp.connect(out);
+  /* inharmonic partials of a large gong, each fading at its own rate */
+  [[98,1,7],[147.5,.55,5.5],[196.3,.45,6],[268,.32,4],[331,.25,3.2],[412,.18,2.6],[523,.12,2],[701,.08,1.4]].forEach(([f,v,d],i)=>{
+    const o=a.createOscillator(),g=a.createGain();o.type=i?'sine':'triangle';o.frequency.setValueAtTime(f*1.012,t);o.frequency.exponentialRampToValueAtTime(f,t+.6);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0005,t+d);
+    o.connect(g);g.connect(comp);o.start(t);o.stop(t+d+.1)});
+  /* the strike */
+  const n=a.createBuffer(1,a.sampleRate*.08,a.sampleRate),c=n.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/c.length,3);
+  const s=a.createBufferSource(),sg=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;sg.gain.value=.5;s.buffer=n;s.connect(lp);lp.connect(sg);sg.connect(comp);s.start(t)}
+function setGong(on){gongOn=on;$('gong').setAttribute('aria-pressed',on);$('gong').textContent=on?'🔔':'🔕';$('gong').title=on?'Gong: plays when a block you mined lands (click to switch off)':'Gong is off (click to switch on)';try{localStorage.setItem('shameGong',on?'1':'0')}catch(e){}}
+$('gong').addEventListener('click',()=>{setGong(!gongOn);if(gongOn){audio();setTimeout(gong,30)}});setGong(gongOn);
+
+/* ---------- BLOCK FOUND blast ---------- */
+let blastT;
+function blast(t1,t2,t3){
+  const b=$('blast');setText('bl_t1',t1);setText('bl_t2',t2||'');setText('bl_t3',t3||'');
+  b.classList.remove('go');void b.offsetWidth;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)b.classList.add('go');
+  confetti();gong();toast(t1,[t2,t3].filter(Boolean).join(' · '));
+  clearTimeout(blastT);blastT=setTimeout(()=>b.classList.remove('go'),3600);
+  const l=document.querySelector('.logo');l.classList.remove('spin');void l.getBoundingClientRect();l.classList.add('spin')}
+/* a new block on the chain: yours gets the blast, someone's first-ever block gets a welcome */
+function celebrate(b){
+  if(myAddr&&b.miner===myAddr){
+    blast(b.miner_first?'YOUR FIRST BLOCK!':'BLOCK FOUND!',`#${nf.format(b.height)} · +${shame(b.reward_fmt)}`,b.miner_first?'Welcome to glory, hero':'');
+    setTimeout(refreshGlory,800)}
+  else if(b.miner_first)toast('Welcome, new hero! 🎉',`${shortA(String(b.miner))} just mined their first SHAME block: #${nf.format(b.height)}`,'welcome')}
+/* new miners joining the pool get a welcome too (only ones that arrive while this page is open) */
+let poolSeen=null;
+function welcomePool(ms){
+  const now=new Set(ms.map(m=>m.address));
+  if(poolSeen){const fresh=ms.filter(m=>!poolSeen.has(m.address)&&m.address!==myAddr);
+    if(fresh.length===1)toast('A new hero joins the pool! ⚔️',`Welcome ${shortA(fresh[0].address)} · ${rateFmt(fresh[0].hashrate)}`,'welcome');
+    else if(fresh.length>1)toast('New heroes join the pool! ⚔️',`${fresh.length} miners just joined. Welcome!`,'welcome');
+    for(const a of now)poolSeen.add(a)}
+  else poolSeen=now}
+
+/* ---------- block river ---------- */
+let rvSig='',rvArgs=null;
+function renderRiver(bl,dts,T){
+  rvArgs=[bl,dts,T];const list=bl.filter(b=>b.height>0),sig=list.map(b=>b.hash).join(',')+'|'+myAddr;if(sig===rvSig)return;rvSig=sig;
+  const track=$('rv_track'),wrap=$('rv_wrap');
+  if(!list.length){track.className='rvtrack';track.innerHTML='<div class="rvempty">waiting for the first block…</div>';return}
+  const chip=b=>{const mine=myAddr&&b.miner===myAddr,dt=dts[b.height];
+    return `<a class="rv${mine?' mine':''}${b.dev_fee?' dev':''}" href="${EXPLORER}#block/${b.height}" target="_blank" rel="noopener" style="--bc:${mine?'#ffd23f':dt!=null?blockColour(dt,T):'#8a5cff'}" title="Block #${b.height} · ${escH(b.reward_fmt)} · miner ${escH(b.miner)}${dt!=null?' · '+dt+' s after the one before':''}">`+
+      `<b>#${nf.format(b.height)}</b><span class="m">${mine?'YOU ★':escH(shortA(String(b.miner)))}</span>${dt!=null?`<span>${dt}s</span>`:''}</a>`};
+  const html=list.map(chip).join('');
+  track.className='rvtrack';track.innerHTML=html;
+  if(track.scrollWidth>wrap.clientWidth+4){track.innerHTML=html+`<span class="dup" style="display:contents" aria-hidden="true">${html}</span>`;
+    track.style.setProperty('--rvdur',Math.max(25,list.length*3.2)+'s');track.className='rvtrack flow'}}
+addEventListener('resize',()=>{rvSig=''});
+
+/* ---------- fortune meter: real time since the last block vs the 30 s target ---------- */
+function fortuneTick(){
+  if(!lastBlockTime)return;const T=(info&&info.target_block_time)||30,s=Math.max(0,Date.now()/1000-lastBlockTime);
+  setText('f_target',`target ${T} s`);
+  setText('f_val',s<3600?`${Math.floor(s)} s since the last block`:`${ago(s).replace(' ago','')} since the last block`);
+  const scale=T*2,bar=$('f_bar');bar.style.width=Math.min(100,s/scale*100)+'%';bar.classList.toggle('late',s>T);$('f_mark').style.left='50%'}
+
+/* ---------- heartbeat: your measured hashrate, drawn as a pulse ---------- */
+function drawBeat(now){
+  const c=$('beat');if(!c||!c.offsetParent)return;const r=c.getBoundingClientRect();if(r.width<10)return;
+  const d=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(r.width*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}
+  const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);const w=r.width,h=r.height;x.clearRect(0,0,w,h);
+  const on=!!(miner&&miner.running),pts=(hData||[]).slice(-90),mid=h*.62;
+  setText('beatL',on?(pts.length?'HEARTBEAT · '+nf1.format(pts[pts.length-1][1])+' H/s':'HEARTBEAT · measuring…'):'HEARTBEAT · flat (not mining)');$('beatL').classList.toggle('on',on&&pts.length>0);
+  x.lineWidth=2;x.lineJoin='round';x.lineCap='round';
+  if(!on||pts.length<2){x.strokeStyle='rgba(205,178,216,.45)';x.beginPath();x.moveTo(0,mid);x.lineTo(w,mid);x.stroke();return}
+  const mx=Math.max(...pts.map(p=>p[1]))||1,step=w/(pts.length-1);
+  /* each real sample is a beat: the spike height is the measured hashrate */
+  const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(61,255,160,.15)');g.addColorStop(.7,'rgba(61,255,160,.75)');g.addColorStop(1,'#b6ff3b');
+  x.strokeStyle=g;x.beginPath();x.moveTo(0,mid);
+  pts.forEach((p,i)=>{const cx=i*step,a=(p[1]/mx)*(h*.5);x.lineTo(cx-step*.35,mid);x.lineTo(cx-step*.18,mid+a*.25);x.lineTo(cx,mid-a);x.lineTo(cx+step*.18,mid+a*.35);x.lineTo(cx+step*.35,mid)});
+  x.stroke();
+  const ph=(now/700)%1,lx=w-1,ly=mid-(pts[pts.length-1][1]/mx)*(h*.5);
+  x.fillStyle=`rgba(182,255,59,${1-ph})`;x.beginPath();x.arc(lx,ly,3+ph*7,0,6.283);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.arc(lx,ly,2.5,0,6.283);x.fill()}
+{let lb=0;(function bt(now){requestAnimationFrame(bt);const gap=document.body.classList.contains('eco')?2000:50;  /* Eco: a still frame every 2 s */
+  if(document.hidden||now-lb<gap)return;lb=now;drawBeat(now)})(performance.now())}
+
+/* ---------- the forge: flames rise with the real GPU temperature ---------- */
+{const f=$('flames');for(let i=0;i<22;i++){const s=document.createElement('i');s.style.setProperty('--f',(.55+Math.random()*.45).toFixed(2));s.style.setProperty('--d',(.5+Math.random()*.7).toFixed(2)+'s');s.style.animationDelay=(-Math.random()).toFixed(2)+'s';f.appendChild(s)}}
+function forgeTick(){
+  const rd=gpuReading(),t=miner&&miner.gpu&&miner.gpu.temp_c!=null?miner.gpu.temp_c:(rd?rd.temp_c:null),f=$('flames');
+  if(t==null){f.classList.add('cold');f.style.setProperty('--heat',0);f.title='no temperature reading';return}
+  const hv=Math.max(0,Math.min(1,(t-40)/(lim.emergency_c-40)));f.classList.toggle('cold',t<lim.resume_c-25);f.style.setProperty('--heat',hv.toFixed(3));
+  f.title=`${t}°C · flames reach the top at ${lim.emergency_c}°C (emergency pause)`}
+setInterval(forgeTick,2000);
+
+/* ---------- ascension ranks + trophy shelf ---------- */
+const EMBLEMS=[
+  /* Mortal */ '<defs><linearGradient id="em0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdb2d8"/><stop offset="1" stop-color="#5a4466"/></linearGradient></defs><path d="M32 4 56 12v18c0 15-10 25-24 30C18 55 8 45 8 30V12z" fill="url(#em0)" stroke="#fff" stroke-opacity=".4" stroke-width="2"/><text x="32" y="41" text-anchor="middle" font-size="24">⛏</text>',
+  /* Hero */ '<defs><linearGradient id="em1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#c98a00"/></linearGradient></defs><path d="M32 4 56 12v18c0 15-10 25-24 30C18 55 8 45 8 30V12z" fill="url(#em1)" stroke="#fff" stroke-width="2"/><path d="M32 16l4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3L32 39.6l-9.3 4.9 1.8-10.3-7.5-7.3 10.4-1.5z" fill="#fff" stroke="#8a5a00" stroke-width="1.5"/>',
+  /* Demigod */ '<defs><radialGradient id="em2"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#ffb800"/></radialGradient></defs><circle cx="32" cy="32" r="13" fill="url(#em2)"/><g fill="none" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"><path d="M14 46C6 36 7 22 16 13"/><path d="M50 46c8-10 7-24-2-33"/></g><g fill="#7cfc00" stroke="#2c6b00" stroke-width="1"><ellipse cx="11" cy="38" rx="4" ry="2.2" transform="rotate(-60 11 38)"/><ellipse cx="10" cy="28" rx="4" ry="2.2" transform="rotate(-85 10 28)"/><ellipse cx="13" cy="19" rx="4" ry="2.2" transform="rotate(-115 13 19)"/><ellipse cx="53" cy="38" rx="4" ry="2.2" transform="rotate(60 53 38)"/><ellipse cx="54" cy="28" rx="4" ry="2.2" transform="rotate(85 54 28)"/><ellipse cx="51" cy="19" rx="4" ry="2.2" transform="rotate(115 51 19)"/></g><text x="32" y="38" text-anchor="middle" font-size="15" font-weight="900" fill="#8a5a00" font-family="Segoe UI,Arial">S</text>',
+  /* God of SHAME */ '<defs><linearGradient id="em3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff9f1c"/></linearGradient></defs><g stroke="#ffd23f" stroke-width="2" opacity=".7">'+Array.from({length:12},(_,i)=>{const a=i*30*Math.PI/180;return `<line x1="${32+20*Math.cos(a)}" y1="${34+20*Math.sin(a)}" x2="${32+30*Math.cos(a)}" y2="${34+30*Math.sin(a)}"/>`}).join('')+'</g><path d="M12 44 9 18l13 11 10-17 10 17 13-11-3 26z" fill="url(#em3)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><rect x="12" y="44" width="40" height="7" rx="2" fill="#c98a00" stroke="#fff" stroke-width="1.5"/><circle cx="32" cy="34" r="4" fill="#ff2bd6"/><circle cx="21" cy="38" r="2.5" fill="#19e3ff"/><circle cx="43" cy="38" r="2.5" fill="#3dffa0"/>'];
+const TICON={first:'⛏️',hundred:'💯',marathon:'⏱️',cool:'❄️'};
+let gloryAddr=null,gloryLast=0,lastRank=null;
+const when=w=>w&&w.time?new Date(w.time*1000).toLocaleDateString():'';
+async function refreshGlory(){
+  const a=String(myAddr||'').trim();gloryAddr=myAddr;
+  if(!ADDR_RE.test(a)){setText('g_rank','Mortal');$('g_rank').className='rankname mortal';$('g_emblem').innerHTML=EMBLEMS[0];setText('g_sub','Enter your payout address to see your rank');setText('g_now','–');$('g_bar').style.width='0%';renderShelf(null);return}
+  let g;try{g=await j('/glory?address='+encodeURIComponent(a))}catch(e){return}
+  if(a!==String(myAddr||'').trim())return;gloryLast=Date.now();
+  $('g_emblem').innerHTML=EMBLEMS[g.rank_index]||EMBLEMS[0];
+  const rn=$('g_rank');rn.textContent=g.rank;rn.className='rankname'+(g.rank_index===0?' mortal':'');
+  setText('g_now',`${nf.format(g.blocks)} block${g.blocks===1?'':'s'} mined`);
+  $('g_now').title=`${nf.format(g.solo_blocks)} on the chain to your address (solo) + ${nf.format(g.pool_blocks)} solved by your shares on the pool (recorded by this PC)`;
+  const sub=$('g_sub');sub.replaceChildren();
+  if(g.next_rank){sub.append('Next: ');const b=document.createElement('b');b.textContent=g.next_rank;sub.append(b,` in ${nf.format(g.to_next)} block${g.to_next===1?'':'s'}`)}else sub.textContent='The highest rank there is. All hail!';
+  $('g_bar').style.width=g.progress_pct+'%';$('g_bar').parentElement.setAttribute('aria-valuenow',g.progress_pct);
+  [...$('g_ladder').children].forEach((s,i)=>s.classList.toggle('on',i<=g.rank_index));
+  if(lastRank!==null&&g.rank_index>lastRank)setTimeout(()=>blast('ASCENDED!',`You are now ${g.rank}`,`${nf.format(g.blocks)} blocks mined`),3800);
+  lastRank=g.rank_index;
+  renderShelf(g.trophies)}
+let shelfWon=null;
+function renderShelf(ts){
+  const s=$('g_shelf');s.replaceChildren();
+  const list=ts||[{id:'first',title:'1st block'},{id:'hundred',title:'100 blocks'},{id:'marathon',title:'24 h run'},{id:'cool',title:'Cool day'}];
+  const won=new Set();
+  for(const t of list){
+    const d=document.createElement('div');d.className='trophy'+(t.earned?' won':'');d.setAttribute('role','listitem');
+    let prog='locked';
+    if(t.earned)prog=when(t.when)||'earned';
+    else if(t.id==='hundred'&&t.goal)prog=`${nf.format(t.progress)} / ${t.goal}`;
+    else if(t.id==='marathon'&&t.goal)prog=t.progress?`${Math.floor(t.progress/3600)} h / 24 h`:(t.best?`best ${Math.floor(t.best/3600)} h ${Math.floor(t.best%3600/60)} m`:'0 h / 24 h');
+    else if(t.id==='cool')prog=t.run_max_temp_c!=null?`hottest ${Math.round(t.run_max_temp_c)}°C`:'needs 24 h';
+    else if(t.id==='first')prog='mine 1 block';
+    d.title=(t.desc||t.title)+(t.earned?` · earned ${when(t.when)||''}`:'');
+    d.innerHTML=`<div class="ti">${TICON[t.id]||'🏆'}</div><div class="tn"></div><div class="tp"></div>`;
+    d.querySelector('.tn').textContent=t.title;d.querySelector('.tp').textContent=prog;s.appendChild(d);
+    if(t.earned)won.add(t.id)}
+  if(ts&&shelfWon){for(const t of ts)if(t.earned&&!shelfWon.has(t.id))toast('Trophy earned! 🏆',`${t.title}: ${t.desc}`,'welcome')}
+  if(ts)shelfWon=won}
+renderShelf(null);$('g_emblem').innerHTML=EMBLEMS[0];
+setInterval(()=>{if(!document.hidden&&Date.now()-gloryLast>15000)refreshGlory()},5000);
+
+/* ---------- open treasury ---------- */
+async function refreshTreasury(){
+  let t;try{t=await j('/treasury')}catch(e){return}
+  setText('tr_addr',t.address);$('tr_addr').title=t.address+' · owner '+t.owner+' · locked into the genesis block';
+  setText('tr_total',shame(t.total_fmt));$('tr_total').title=`Developer fees ${shame(t.dev_fees_fmt)} + network fees ${shame(t.network_fees_fmt)}. Waiting for the next payout: ${shame(t.pending_network_fees_fmt)} in network fees.`;
+  setText('tr_pays',t.payouts?`${nf.format(t.payouts)} · last #${nf.format(t.last_height)} (${shame(t.last_amount_fmt)})`:'none yet · first at block #'+nf.format(t.interval))}
+$('tr_copy').addEventListener('click',async()=>{const a=$('tr_addr').textContent;try{await navigator.clipboard.writeText(a);setText('tr_copy','copied')}catch(e){setText('tr_copy','select it')}setTimeout(()=>setText('tr_copy','copy'),1500)});
+refreshTreasury();setInterval(()=>{if(!document.hidden)refreshTreasury()},15000);
+
+/* ---------- your kingdom: website views and GitHub downloads ---------- */
+async function refreshKingdom(){
+  let k;try{k=await j('/kingdom')}catch(e){return}
+  setText('k_views',k.website_views!=null?big(k.website_views):'n/a');
+  $('k_viewsM').title=k.website_views!=null?`Page views on ${k.website} since ${k.website_since||'it started counting'} (${nf.format(k.website_today||0)} today), from the website's own counter`:(k.website_note||'not available');
+  setText('k_dl',k.github_downloads!=null?big(k.github_downloads):'n/a');
+  $('k_dlM').title=k.github_downloads!=null?`Downloads of every file in ${nf.format(k.github_releases)} GitHub release(s) of ${k.github_repo}, as counted by GitHub`:(k.github_note||'not available');}
+refreshKingdom();setInterval(()=>{if(!document.hidden)refreshKingdom()},120000);
+
+loop();schedule();
+</script>
+</body>
+</html>

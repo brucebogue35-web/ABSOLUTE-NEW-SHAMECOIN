@@ -1,0 +1,13 @@
+{
+  "_about": "Official SHAME COIN node list. New nodes read this to find the network; 'pools' lists the official mining pool.",
+  "network": "mainnet",
+  "genesis": "007e4f776a3c5d1d04b802d98a16f34ac4398b6e24a6960b2ede313b86c71851",
+  "nodes": [
+    "http://118.82.234.81:19420"
+  ],
+  "pools": [
+    "stratum+tcp://118.82.234.81:3333"
+  ],
+  "explorer": "https://bdude.tail08d105.ts.net/explorer",
+  "updated": "2026-12-06"
+}

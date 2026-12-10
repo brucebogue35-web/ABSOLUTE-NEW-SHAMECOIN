@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHAME COIN Miners and Referrals</title>
+<meta name="description" content="Every miner who has joined the official SHAME COIN pool, when they joined, and who referred them.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ff4fa3'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-weight='900' font-family='Arial' fill='white'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#140a12;--bg2:#1d0f1a;--panel:#26131f;--line:#43213a;--ink:#f7eaf2;--ink2:#cfb0c3;--ink3:#9a7a8e;--mag:#ff4fa3;--pink:#ffb3d9;--cyan:#3cc4e8;--good:#43d99a;--warn:#ffb547}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+a{color:var(--pink)}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.1;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(32px,5vw,56px)}
+h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:14px}
+p{margin:0 0 12px;max-width:70ch}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:800 17px Unbounded,sans-serif;color:var(--ink);text-decoration:none}
+.links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+.links a{color:var(--ink2);text-decoration:none;font-weight:500;font-size:15px}
+.links a:hover,.links a[aria-current]{color:var(--ink)}
+header{padding:56px 0 28px;background:radial-gradient(60% 120% at 85% 0%,#5a1240 0%,transparent 60%),radial-gradient(40% 90% at 0% 100%,#0f3a4a 0%,transparent 70%)}
+.lead{color:var(--ink2);font-size:18px;max-width:62ch;margin-top:14px}
+.stratum{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;max-width:760px}
+.stratum code{font-size:clamp(15px,2.2vw,20px);color:var(--pink);flex:1}
+button{font:600 14px Inter,sans-serif;background:var(--mag);color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+button:hover{filter:brightness(1.1)}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+section{padding:34px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tile .k{color:var(--ink3);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.tile .v{font:700 22px Unbounded,sans-serif;margin-top:4px;overflow-wrap:anywhere}
+.tile .s{color:var(--ink3);font-size:13px}
+.tile .v.money{font-size:15px;letter-spacing:-.02em;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:600}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.terms .tile .v{font-size:18px}
+.status{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);margin-top:18px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ink3)}
+.on .dot{background:var(--good)}.off .dot{background:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink3);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+pre{background:#0d060b;border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;margin:8px 0 14px}
+pre code{color:var(--pink)}
+ol li{margin-bottom:10px}
+.lookup{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.lookup input{flex:1;min-width:240px;font:15px "JetBrains Mono",monospace;background:#0d060b;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.muted{color:var(--ink3)}
+.note{border-left:3px solid var(--cyan);padding:8px 14px;background:var(--bg2);border-radius:0 10px 10px 0;color:var(--ink2);max-width:80ch}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--ink3);font-size:14px}
+.ref{font-size:12px;color:var(--ink3)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);color:var(--ink2)}
+.pill.new{border-color:var(--good);color:var(--good)}
+.more{margin-top:12px}
+td .mono{font-size:13px}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#ff4fa3"/><text x="32" y="44" text-anchor="middle" font-size="32" font-weight="900" font-family="Unbounded,Arial" fill="#fff">S</text></svg>SHAME COIN</a>
+  <div class="links"><a href="/">Home</a><a href="/explorer">Explorer</a><a href="/pool">Pool</a><a href="/miners" aria-current="page">Miners</a><a href="#refer">Refer a friend</a><a href="#referrers">Top referrers</a><a href="#all">All miners</a></div>
+</div></nav>
+
+<header><div class="wrap">
+  <h1>Miners and referrals</h1>
+  <p class="lead">Everyone who has mined on the official SHAME COIN pool, when their first share arrived, and who told them about SHAME COIN. The pool records it by itself, and nothing here is estimated.</p>
+  <div id="status" class="status"><span class="dot"></span><span id="statustext">Checking the pool…</span></div>
+</div></header>
+
+<main class="wrap">
+<section>
+  <div class="grid">
+    <div class="tile"><div class="k">Miners so far</div><div class="v" id="t_total">–</div><div class="s">sent at least one accepted share</div></div>
+    <div class="tile"><div class="k">Joined in the last 7 days</div><div class="v" id="t_week">–</div><div class="s">new miners</div></div>
+    <div class="tile"><div class="k">Referred miners</div><div class="v" id="t_ref">–</div><div class="s">came because someone told them</div></div>
+    <div class="tile"><div class="k">Referrers</div><div class="v" id="t_refs">–</div><div class="s">people who brought in a miner</div></div>
+  </div>
+</section>
+
+<section id="refer">
+  <h2>Who told you about SHAME COIN?</h2>
+  <p>When you start mining on the pool, you can name the person who brought you in by entering their SHAME address. The pool records it once, with your first accepted share, and shows it on this page. It can't be changed later, and you can't refer yourself.</p>
+  <div class="two">
+    <div>
+      <ol>
+        <li><b>Dashboard:</b> click <b>POOL</b>, then fill in the <b>Referred by</b> box under your payout address before pressing START.</li>
+        <li><b>Full lot:</b> put <code>POOL_REFERRED_BY=S…</code> in <code>EVERYTHING_SETTINGS.txt</code>, then run <code>33_MINE_ON_POOL.bat</code>.</li>
+      </ol>
+    </div>
+    <div>
+      <ol start="3">
+        <li><b>Command line:</b></li>
+      </ol>
+      <pre><code>python shame.py pool-mine --ref S…THEIR_ADDRESS</code></pre>
+      <ol start="4">
+        <li><b>Any stratum miner:</b> use <code>ref=S…THEIR_ADDRESS</code> as the password instead of <code>x</code>.</li>
+      </ol>
+    </div>
+  </div>
+  <p class="note">Bring your friends: send them to this website and give them your SHAME address to put in the Referred by box.</p>
+</section>
+
+<section id="referrers">
+  <h2>Top referrers</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>#</th><th>Referrer</th><th>Miners brought in</th><th>First referral</th></tr></thead>
+    <tbody id="refrows"><tr><td colspan="4" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="all">
+  <h2>All miners, newest first</h2>
+  <div class="lookup"><input id="q" placeholder="Find an address (S…)" aria-label="Find an address"></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Miner</th><th>Joined</th><th>Referred by</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="3" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+  <button class="ghost more" id="more" type="button" hidden>Show more</button>
+</section>
+</main>
+
+<footer><div class="wrap">SHAME COIN, owned and developed by Bruce Bogue. Miner list from the official pool, updated every minute. <a href="/pool">Pool page</a> · <a href="/explorer">Block explorer</a></div></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const nf=new Intl.NumberFormat();
+let all=[],shown=100;
+function when(t){if(!t)return'before this list began';const d=new Date(t*1000);return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}
+function addrCell(a){const td=document.createElement('td');const s=document.createElement('a');s.className='mono';s.href='/explorer#/address/'+encodeURIComponent(a);s.textContent=a;td.append(s);return td}
+function txt(t,cls){const td=document.createElement('td');td.textContent=t;if(cls)td.className=cls;return td}
+function empty(tb,cols,msg){tb.replaceChildren();const tr=document.createElement('tr');const td=txt(msg,'muted');td.colSpan=cols;tr.append(td);tb.append(tr)}
+function drawMiners(){
+  const q=$('q').value.trim().toLowerCase();
+  const list=q?all.filter(m=>m.address.toLowerCase().includes(q)||(m.referred_by||'').toLowerCase().includes(q)):all;
+  const tb=$('rows');
+  if(!list.length){empty(tb,3,q?'No miner matches that address.':'No miners yet.');$('more').hidden=true;return}
+  tb.replaceChildren();const now=Date.now()/1000;
+  for(const m of list.slice(0,shown)){
+    const tr=document.createElement('tr');tr.append(addrCell(m.address));
+    const j=txt(when(m.first_seen),'num');
+    if(m.first_seen&&now-m.first_seen<7*86400){const p=document.createElement('span');p.className='pill new';p.textContent='new';j.append(' ',p)}
+    tr.append(j);
+    tr.append(m.referred_by?addrCell(m.referred_by):txt('nobody named','ref'));
+    tb.append(tr)}
+  $('more').hidden=list.length<=shown;
+}
+async function load(){
+  try{
+    const r=await fetch('/api/pool/miners',{cache:'no-store'});const d=await r.json();
+    if(!d.online){$('status').className='status off';$('statustext').textContent='The pool is offline right now, so the list can\'t be shown. Try again later.';empty($('rows'),3,'Pool offline.');empty($('refrows'),4,'Pool offline.');return}
+    $('status').className='status on';$('statustext').textContent='Pool online · list updated '+new Date().toLocaleTimeString();
+    all=d.miners||[];const now=Date.now()/1000;
+    $('t_total').textContent=nf.format(d.total||0);
+    $('t_week').textContent=nf.format(all.filter(m=>m.first_seen&&now-m.first_seen<7*86400).length);
+    $('t_ref').textContent=nf.format(d.referred||0);
+    $('t_refs').textContent=nf.format((d.referrers||[]).length);
+    const rb=$('refrows');
+    if(!(d.referrers||[]).length)empty(rb,4,'Nobody has referred a miner yet. Be the first!');
+    else{rb.replaceChildren();d.referrers.forEach((x,i)=>{const tr=document.createElement('tr');tr.append(txt(i+1,'num'),addrCell(x.address),txt(nf.format(x.referred),'num'),txt(when(x.first_referral),'num'));rb.append(tr)})}
+    drawMiners();
+  }catch(e){$('status').className='status off';$('statustext').textContent='Could not reach the website\'s pool feed.'}
+}
+$('q').addEventListener('input',()=>{shown=100;drawMiners()});
+$('more').addEventListener('click',()=>{shown+=200;drawMiners()});
+load();setInterval(load,60000);
+</script>
+</body>
+</html>
