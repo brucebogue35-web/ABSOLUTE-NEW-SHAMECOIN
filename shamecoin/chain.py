@@ -152,6 +152,10 @@ class Blockchain:
             return False
         if b.prev_hash not in self.blocks:
             raise ValidationError("orphan block (unknown parent)")
+        cp = params.CHECKPOINTS.get(self.network, {}).get(b.height)
+        if cp is not None and b.hash != cp:
+            self.invalid.add(b.hash)
+            raise ValidationError(f"block {b.height} is not the official SHAME COIN block (checkpoint)")
         anc = self.window(b.prev_hash)
         check_header(b, anc, self.net, now=None if check_time else 2 ** 62)
 
@@ -170,9 +174,45 @@ class Blockchain:
 
         # side branch
         self._store(b, persist)
-        if self.work[b.hash] > self.work[self.main[-1]]:
+        if self._rank(b.hash) > self._rank(self.main[-1]):
+            if persist and self.reorg_depth(b.hash) > params.MAX_REORG_DEPTH:
+                self.refused_reorgs = getattr(self, "refused_reorgs", 0) + 1
+                return True                 # kept on disk, but this node stays on its own chain
             self._reorganize(b.hash)
         return True
+
+    def checkpoints_passed(self, tip):
+        """How many official checkpoint blocks the chain ending at tip contains."""
+        cps = params.CHECKPOINTS.get(self.network, {})
+        if not cps:
+            return 0
+        tip_h = self.blocks[tip].height
+        need = {h: v for h, v in cps.items() if h <= tip_h}
+        if not need:
+            return 0
+        found, h, lowest = 0, tip, min(need)
+        while h in self.blocks:
+            b = self.blocks[h]
+            if need.get(b.height) == h:
+                found += 1
+            if b.height <= lowest:
+                break
+            h = b.prev_hash
+        return found
+
+    def _rank(self, tip):
+        """Fork choice: the chain with the official checkpoints always wins; then most work."""
+        return (self.checkpoints_passed(tip), self.work[tip])
+
+    def reorg_depth(self, new_tip):
+        """How many blocks of the current best chain switching to new_tip would throw away."""
+        h = new_tip
+        while h in self.blocks:
+            b = self.blocks[h]
+            if b.height < len(self.main) and self.main[b.height] == h:
+                return self.height - b.height
+            h = b.prev_hash
+        return self.height
 
     def _store(self, b, persist):
         self.blocks[b.hash] = b

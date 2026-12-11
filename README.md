@@ -393,6 +393,9 @@ minimised.
 ## 7. Quick start (Windows)
 
 0. `VERIFY_RELEASE.bat`: confirms this is the official release from Bruce Bogue.
+* **Quickest start:** `0_LAUNCH_ALL.bat` does everything needed in one go: installs GPU support the first
+  time, opens the Wallet Manager if you have no wallet yet, starts your node and dashboard, and starts GPU
+  mining on the official pool, each in its own window. If your node is already running it uses that one.
 1. `1_WALLET_MANAGER.bat`: create a new address or load your wallet file.
 2. `INSTALL_GPU_SUPPORT.bat` (once): installs GPU support and checks that your GPU is **READY** and passes the
    SHAMEHASH self-test. SHAME COIN is mined on the GPU only.

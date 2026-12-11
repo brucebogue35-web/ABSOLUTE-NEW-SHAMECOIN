@@ -64,13 +64,13 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--ink3);fo
 <body>
 <nav><div class="wrap">
   <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#ff4fa3"/><text x="32" y="44" text-anchor="middle" font-size="32" font-weight="900" font-family="Unbounded,Arial" fill="#fff">S</text></svg>SHAME COIN</a>
-  <div class="links"><a href="/">Home</a><a href="/explorer">Explorer</a><a href="/pool" aria-current="page">Pool</a><a href="/miners">Miners</a><a href="#connect">Connect</a><a href="#lookup">My stats</a><a href="#blocks">Blocks</a><a href="/seeds.json">Node list</a></div>
+  <div class="links"><a href="/">Home</a><a href="/explorer">Explorer</a><a href="/pool" aria-current="page">Pool</a><a href="/miners">Miners</a><a href="/halving">Halving</a><a href="#connect">Connect</a><a href="#lookup">My stats</a><a href="#blocks">Blocks</a><a href="/seeds.json">Node list</a></div>
 </div></nav>
 
 <header><div class="wrap">
   <h1>SHAME COIN Official Pool</h1>
   <p class="lead">Mine SHAME COIN together and get paid in smaller, steadier amounts instead of waiting to find a whole block on your own. GPU only, SHAMEHASH, run by Bruce Bogue.</p>
-  <div class="stratum"><code id="stratum">stratum+tcp://118.82.234.81:3333</code><button id="copy" type="button">Copy</button></div>
+  <div class="stratum"><code id="stratum">stratum+tcp://118.82.186.227:3333</code><button id="copy" type="button">Copy</button></div>
   <div id="status" class="status"><span class="dot"></span><span id="statustext">Checking the pool…</span></div>
 </div></header>
 
@@ -104,7 +104,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--ink3);fo
     <li><b>Get SHAME COIN v4.0.0 or newer</b> from the official GitHub page and make a wallet (<code>1_WALLET_MANAGER.bat</code>, or <code>03_WALLET_MANAGER.bat</code> in the full lot). Your wallet address starts with <b>S</b>.</li>
     <li><b>Easiest:</b> double-click <code>8_MINE_ON_POOL.bat</code> (or <code>33_MINE_ON_POOL.bat</code> in the full lot). It mines to your active wallet's address and finds the official pool by itself.</li>
     <li><b>Or from a command window</b> in the SHAME COIN folder:
-<pre><code>python shame.py pool-mine --pool stratum+tcp://118.82.234.81:3333 --address YOUR_S_ADDRESS --worker rig1</code></pre>
+<pre><code>python shame.py pool-mine --pool stratum+tcp://118.82.186.227:3333 --address YOUR_S_ADDRESS --worker rig1</code></pre>
       Give each computer its own <code>--worker</code> name so you can see them separately. Add <code>--intensity 70</code> to run the GPU cooler.</li>
     <li><b>Check your stats</b> under <a href="#lookup">My stats</a>. The pool miner opens this page with your address already filled in; otherwise paste it once and this browser remembers it. Stats refresh every 15 seconds. Shares count straight away; your balance appears once a pool block matures.</li>
   </ol>

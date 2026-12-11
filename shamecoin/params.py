@@ -131,6 +131,18 @@ def developer_address_set() -> bool:
 # other genesis setting) is edited, the genesis ID no longer matches and the node refuses to start.
 MAINNET_GENESIS_HASH = "007e4f776a3c5d1d04b802d98a16f34ac4398b6e24a6960b2ede313b86c71851"
 
+# THE OFFICIAL SHAME COIN CHAIN IS ABSOLUTE (Bruce Bogue, 11 December 2026).
+# Every mainnet node must contain these exact blocks. A chain with any other block at these heights
+# is rejected, however much mining work it has. Only Bruce Bogue adds checkpoints, in official releases.
+CHECKPOINTS = {
+    "mainnet": {
+        4968: "000001913305d3054c60e910c25090fc16405e80fd998d8c9577a23d26721b93",
+    },
+}
+# A running node never replaces more than this many of its own blocks with another chain, so a
+# miner with more GPU power cannot mine a hidden chain and swap it in for the real one.
+MAX_REORG_DEPTH = 10
+
 # Official website and node list. On mainnet, nodes ask the official website which public nodes
 # to connect to (at start and every 10 minutes), so nobody has to type an IP address.
 # The list is not trusted for anything else: every node it names must still have the same
@@ -138,6 +150,6 @@ MAINNET_GENESIS_HASH = "007e4f776a3c5d1d04b802d98a16f34ac4398b6e24a6960b2ede313b
 OFFICIAL_WEBSITE = "https://bdude.tail08d105.ts.net"
 SEED_LIST_URLS = [OFFICIAL_WEBSITE + "/seeds.json"]
 # Official GitHub repository (the dashboard shows its release download count)
-GITHUB_REPO = "brucebogue35-web/MAIN-ShameCoin-v3.0.0"
+GITHUB_REPO = "brucebogue35-web/ABSOLUTE-NEW-SHAMECOIN"
 SEED_REFRESH_SECONDS = 600
 MAX_SEED_NODES = 16

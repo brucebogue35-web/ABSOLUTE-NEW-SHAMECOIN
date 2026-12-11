@@ -2,6 +2,9 @@
 rem SHAME COIN - launch everything needed to mine: GPU support, wallet, node + dashboard, pool miner
 title SHAME COIN - Launch all
 cd /d "%~dp0"
+rem Official node and pool. Used directly, so this works even when the website is down.
+set "OFFICIAL_NODE=http://118.82.186.227:19420"
+set "OFFICIAL_POOL=stratum+tcp://118.82.186.227:3333"
 echo.
 echo  ===== SHAME COIN - LAUNCH ALL =====
 echo.
@@ -43,7 +46,7 @@ rem 4. Node + dashboard (skipped if a node is already running on this PC)
 curl -s -o nul -m 3 http://127.0.0.1:19420/info >nul 2>&1
 if not errorlevel 1 (echo  [4/5] Node already running. & goto nodeup)
 echo  [4/5] Starting the node in its own window...
-start "SHAME COIN NODE" cmd /k python shame.py node --open
+start "SHAME COIN NODE" cmd /k python shame.py node --open --peer %OFFICIAL_NODE%
 set /a TRIES=0
 :waitnode
 timeout /t 2 >nul
@@ -58,7 +61,7 @@ echo  [4/5] Node is up: dashboard at http://127.0.0.1:19420
 
 rem 5. GPU mining on the official pool, in its own window
 echo  [5/5] Starting GPU mining on the official pool in its own window...
-start "SHAME COIN POOL MINER" cmd /c 8_MINE_ON_POOL.bat
+start "SHAME COIN POOL MINER" cmd /k python shame.py pool-mine --intensity 100 --pool %OFFICIAL_POOL%
 
 echo.
 echo  All started. Leave the SHAME COIN NODE and POOL MINER windows open.
