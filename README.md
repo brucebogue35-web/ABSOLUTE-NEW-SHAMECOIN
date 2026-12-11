@@ -22,7 +22,7 @@ Version 4.0.1. Python 3.10 or newer. The node, wallets and dashboard need nothin
 ## Get it from GitHub
 
 ```
-git clone https://github.com/brucebogue35-web/MAIN-ShameCoin-v3.0.0.git SHAMECOIN
+git clone https://github.com/brucebogue35-web/ABSOLUTE-NEW-SHAMECOIN.git SHAMECOIN
 cd SHAMECOIN
 python -m pip install -r requirements.txt      (only for GPU mining)
 python shame.py release verify                 (checks this is the official, signed release)
@@ -56,7 +56,7 @@ gives the same features as a text menu.
 
 ### Step 2: get SHAME COIN
 ```
-git clone https://github.com/brucebogue35-web/MAIN-ShameCoin-v3.0.0.git SHAMECOIN
+git clone https://github.com/brucebogue35-web/ABSOLUTE-NEW-SHAMECOIN.git SHAMECOIN
 cd SHAMECOIN
 python3 shame.py release verify
 ```
@@ -441,7 +441,7 @@ Mining alone, you are paid only when your GPU finds a whole block. On a **pool**
 together and the pool shares out each block it finds, so you get smaller, steadier payouts.
 
 ### Mine on the official pool
-* **Pool address:** `stratum+tcp://118.82.234.81:3333` (also listed in the official node list,
+* **Pool address:** `stratum+tcp://118.82.186.227:3333` (also listed in the official node list,
   https://bdude.tail08d105.ts.net/seeds.json, so the miner finds it by itself).
 * **Live pool page:** https://bdude.tail08d105.ts.net/pool : pool hashrate, miners, blocks, payments,
   and *My stats*. The pool miner (`8_MINE_ON_POOL.bat` / `33_MINE_ON_POOL.bat`) opens it with your address
