@@ -5,3 +5,6 @@
 *.png       binary
 *.jpg       binary
 *.zip       binary
+# These two were signed with Windows line endings: keep their exact bytes, never convert them.
+LOCKED_FILES_SHA256.txt -text
+TEST_RESULTS.txt -text
