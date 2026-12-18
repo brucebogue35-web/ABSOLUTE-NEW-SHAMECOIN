@@ -61,7 +61,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse
 
-from . import crypto, params
+from . import backup, crypto, params
 from .core import Block, Transaction
 from .node import http_json
 from .shamehash import shamehash
@@ -611,7 +611,8 @@ class Pool:
                  payout_interval=600, share_seconds=10, start_diff=1000, pplns_factor=2.0,
                  public_stratum="", name="SHAME COIN pool", max_conn_per_ip=32,
                  max_connections=2000, accounting_seconds=15,
-                 max_submits_per_second=MAX_SUBMITS_PER_SECOND, log=print):
+                 max_submits_per_second=MAX_SUBMITS_PER_SECOND, log=print, backup_dir=None):
+        self.backup_dir, self.next_backup = backup_dir, 0.0
         self.wallet = wallet               # pays the miners; receives every block the pool finds
         self.address = wallet.address
         self.node = node_url.rstrip("/")
@@ -1174,6 +1175,12 @@ class Pool:
                     if not self.payout_blocked:
                         self.next_payout_at = time.time() + self.cfg["payout_interval"]
                 self.ledger.save()
+                if self.backup_dir and time.time() >= self.next_backup:
+                    try:
+                        backup.save_pool_state(self.ledger.path, self.backup_dir)
+                    except OSError as e:
+                        self.log(f"[backup] could not copy the pool balances (will try again): {e}")
+                    self.next_backup = time.time() + backup.EVERY_SECONDS
             except Exception as e:
                 self.last_error = f"accounting: {e}"
                 self.log(f"[pool] accounting error (will retry): {e}")

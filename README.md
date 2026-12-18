@@ -1,8 +1,12 @@
 # SHAME COIN (SHAME) — SHAMEHASH proof-of-work
 
+<img src="docs/logo.png" width="160" alt="SHAME COIN logo">
+
 **A new cryptocurrency created and developed by Bruce Bogue — Auckland, New Zealand, 2026.**
 **Owner and sole developer: Bruce Bogue.**
-**Official website: https://bdude.tail08d105.ts.net/**
+**Official website: https://brucebogue35-web.github.io/**
+
+**Easiest way to mine (Windows): download `SHAME_MINER.exe` from [Releases](https://github.com/brucebogue35-web/ABSOLUTE-NEW-SHAMECOIN/releases/latest), double-click it and paste your SHAME address.** It mines on the official pool with your GPU. No Python needed. If Windows says "Windows protected your PC", click *More info*, then *Run anyway*. `SHAME_MINER.exe` from the official Releases page is the only official SHAME COIN .exe.
 
 Version 4.0.1. Python 3.10 or newer. The node, wallets and dashboard need nothing else installed. Mining is
 **GPU only** and needs `pyopencl` and `numpy` (`INSTALL_GPU_SUPPORT.bat`). Built for Windows 11 with Python 3.12.
@@ -393,9 +397,6 @@ minimised.
 ## 7. Quick start (Windows)
 
 0. `VERIFY_RELEASE.bat`: confirms this is the official release from Bruce Bogue.
-* **Quickest start:** `0_LAUNCH_ALL.bat` does everything needed in one go: installs GPU support the first
-  time, opens the Wallet Manager if you have no wallet yet, starts your node and dashboard, and starts GPU
-  mining on the official pool, each in its own window. If your node is already running it uses that one.
 1. `1_WALLET_MANAGER.bat`: create a new address or load your wallet file.
 2. `INSTALL_GPU_SUPPORT.bat` (once): installs GPU support and checks that your GPU is **READY** and passes the
    SHAMEHASH self-test. SHAME COIN is mined on the GPU only.
@@ -444,11 +445,11 @@ Mining alone, you are paid only when your GPU finds a whole block. On a **pool**
 together and the pool shares out each block it finds, so you get smaller, steadier payouts.
 
 ### Mine on the official pool
-* **Pool address:** `stratum+tcp://118.82.186.227:3333` (also listed in the official node list,
+* **Pool address:** `stratum+tcp://shamecoin-web.ddns.net:3333` (also listed in the official node list,
   https://bdude.tail08d105.ts.net/seeds.json, so the miner finds it by itself).
-* **Live pool page:** https://bdude.tail08d105.ts.net/pool : pool hashrate, miners, blocks, payments,
+* **Live pool page:** https://brucebogue35-web.github.io/pool.html : pool hashrate, miners, blocks, payments,
   and *My stats*. The pool miner (`8_MINE_ON_POOL.bat` / `33_MINE_ON_POOL.bat`) opens it with your address
-  filled in (`/pool?address=S...`); the page remembers it and refreshes every 15 seconds. No password is ever needed.
+  filled in (`pool.html?address=S...`); the page remembers it and refreshes every 15 seconds. No password is ever needed.
 * **Start:** press **START** on the dashboard with **POOL** selected (or `33_MINE_ON_POOL.bat` in the full lot),
   or `8_MINE_ON_POOL.bat`, or
   `python shame.py pool-mine --address S... --worker rig1 [--intensity 100] [--pool stratum+tcp://HOST:3333]`.
@@ -495,7 +496,7 @@ Share difficulty adjusts per connection to about one share every 10 seconds, and
 network. A share that also meets the block target is submitted to the node as a block straight away.
 
 ## 8b. Block explorer
-Look up any block, transaction or address at **https://bdude.tail08d105.ts.net/explorer**: search by block
+Look up any block, transaction or address at **https://brucebogue35-web.github.io/explorer.html**: search by block
 number, block hash, transaction ID or address; see the latest blocks and transfers, waiting transactions,
 each address's balance and full history, and every block's details. The explorer is part of the website
 (`SHAMECOIN_WEBSITE`, started with `06_START_WEBSITE.bat`) and reads the node on the same PC; anyone running
@@ -589,6 +590,21 @@ docs/index.html               the SHAME COIN website (free hosting with GitHub P
 ```
 
 Blockchain data is stored in `data\mainnet\`. Delete it to resync from your peers.
+
+## 11a. Backups and checkpoints
+
+**Backups.** The node copies the blocks, and the pool copies its balances, to `SHAMECOIN_BACKUPS` in
+your Windows user folder every 10 minutes (one copy a day is kept for 14 days). If `blocks.jsonl` is
+deleted, cut short or edited, the node takes the good blocks back from the backup when it starts,
+checking every one again. Pool balances are copied but never restored by themselves (an old copy could
+pay someone twice).
+
+**Checkpoints every 1200 blocks.** Once a 1200th block is 10 blocks deep, the node notes it, with a
+fingerprint of every block header up to it, in `data\mainnet\auto_checkpoints.json`. A restart then
+takes the SHAMEHASH of those older blocks from the file instead of working it out again, so restarts
+stay fast as the chain grows; the hashes are re-checked quietly in the background. If anything was
+changed the node warns, and the next restart checks every block. These checkpoints are local: they
+never decide which chain wins (the official checkpoints in `params.py` do that).
 
 ## 12. Testing status
 

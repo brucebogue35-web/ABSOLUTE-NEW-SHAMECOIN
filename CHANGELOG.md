@@ -6,6 +6,7 @@ All versions by Bruce Bogue. Newest first.
 Update to 4.0.1 on the same v4 network: the genesis block, developer address, transaction signatures and all
 coin rules are unchanged, so nodes keep their chain, wallets and pool balances, and 4.0.0 and 4.0.1 work together.
 
+- **Your wallet box (permanent):** the top-right box on the dashboard shows the live SHAME balance of your payout address (or the developer address if no wallet is loaded), plus any newly mined rewards still unlocking. It updates every 10 seconds and replaces the old Mempool box; the pending-transaction count is in its small print.
 - **Dashboard makeover:** every cell is now clear glass over **swirling spiral stripes** in red, orange, green,
   blue, purple, teal green, dark purple, lawn green, fluorescent yellow and red-orange: one big spiral turning
   clockwise, a second one twisted the other way turning anticlockwise, and a third off to the side. Stronger

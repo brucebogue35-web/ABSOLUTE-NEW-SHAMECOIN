@@ -3,8 +3,8 @@ rem SHAME COIN - launch everything needed to mine: GPU support, wallet, node + d
 title SHAME COIN - Launch all
 cd /d "%~dp0"
 rem Official node and pool. Used directly, so this works even when the website is down.
-set "OFFICIAL_NODE=http://118.82.186.227:19420"
-set "OFFICIAL_POOL=stratum+tcp://118.82.186.227:3333"
+set "OFFICIAL_NODE=http://shamecoin-web.ddns.net:19420"
+set "OFFICIAL_POOL=stratum+tcp://shamecoin-web.ddns.net:3333"
 echo.
 echo  ===== SHAME COIN - LAUNCH ALL =====
 echo.

@@ -127,6 +127,31 @@ def verify(root):
     return res
 
 
+# ----------------------------------------------------------------------------- the seal
+CODE_EXT = (".py", ".bat", ".html", ".cl", ".ps1", ".cmd", ".vbs", ".js")
+
+
+def seal_check(root):
+    """The node and the pool only start when this returns ok.
+
+    ok means: every program file matches the fingerprints, the fingerprints are signed by the developer
+    wallet (params.DEVELOPER_ADDRESS), and no program file has been added. Only Bruce can make that
+    true again after a change, by signing with his developer wallet password."""
+    r = verify(root)
+    added = [e for e in r["extras"] if e.lower().endswith(CODE_EXT)]
+    ok = r["files_ok"] and r["signature_ok"] and not added
+    lines = list(r["problems"]) + [a.replace("EXTRA   ", "ADDED   ") for a in added]
+    if ok:
+        return True, r["message"], []
+    if not r["signed"]:
+        why = "This copy has not been signed by the developer yet."
+    elif not r["signature_ok"]:
+        why = "The developer signature is missing or not valid."
+    else:
+        why = f"{len(lines)} program file(s) were changed, removed or added since the developer signed."
+    return False, why, lines
+
+
 # ----------------------------------------------------------------------------- public package
 # Developer-only material left out of the public package (it stays on GitHub / in the full release).
 PUBLIC_EXCLUDE_DIRS = {"tests", ".github", "packaging"}

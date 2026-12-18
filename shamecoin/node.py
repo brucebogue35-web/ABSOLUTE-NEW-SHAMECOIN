@@ -11,7 +11,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import crypto, params
+from . import backup, crypto, netguard, params
 from .chain import Blockchain
 from .core import Block, Transaction, ValidationError
 from .wallet import fmt
@@ -21,6 +21,7 @@ class QuietHTTPServer(ThreadingHTTPServer):
     """A browser that closes the page (refresh, closed tab, auto-reload) while we are still sending it
     makes Windows raise WinError 10053/10054. That is normal and harmless, so don't print a traceback."""
     daemon_threads = True
+    request_queue_size = 64
 
     def handle_error(self, request, client_address):
         if isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):
@@ -35,7 +36,7 @@ def http_json(url, data=None, timeout=10, headers=None):
     req = urllib.request.Request(url, data=body, headers=hdrs)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.loads(r.read().decode())
+            return json.loads(netguard.read_limited(r).decode())
     except urllib.error.HTTPError as e:      # node replied with an error message
         try:
             msg = json.loads(e.read().decode()).get("error", str(e))
@@ -47,11 +48,15 @@ def http_json(url, data=None, timeout=10, headers=None):
 class Node:
     def __init__(self, data_dir, network="mainnet", host="127.0.0.1",
                  port=params.DEFAULT_RPC_PORT, peers=(), public_url=None, log=print,
-                 use_seeds=None):
+                 use_seeds=None, backup_dir=None):
         self.chain = Blockchain(data_dir, network)
+        self.backups = backup.BlockBackup(self.chain, backup_dir, log) if backup_dir else None
+        if self.backups:
+            self.backups.restore()
         self.host, self.port = host, port
         self.public_url = public_url or f"http://{'127.0.0.1' if host == '0.0.0.0' else host}:{port}"
         self.peers = set(p.rstrip("/") for p in peers if p)
+        self.guard = netguard.Guard(log)
         self.log = log
         self.started = time.time()
         self._stop = threading.Event()
@@ -185,6 +190,28 @@ class Node:
             self.log(f"[sync] {added} block(s) from {peer}; height now {self.chain.height}")
         return added
 
+    def _backup_loop(self):
+        while True:
+            try:
+                self.backups.save()
+            except OSError as e:
+                self.log(f"[backup] could not save (will try again): {e}")
+            if self._stop.wait(backup.EVERY_SECONDS):
+                return
+
+    def _verify_loop(self):
+        """After a fast restart, quietly work out again the SHAMEHASH of the blocks it trusted."""
+        upto = self.chain.trusted_up_to
+        if not upto:
+            return
+        self.log(f"[check] fast start: re-checking blocks 1-{upto} in the background")
+        bad = self.chain.verify_trusted()
+        if bad is None:
+            self.log(f"[check] blocks 1-{upto} re-checked: all good")
+        else:
+            self.log(f"[WARNING] block {bad} in blocks.jsonl fails its SHAMEHASH - the file was changed. "
+                     "Restart SHAME COIN: it will check every block and repair from the backup.")
+
     def _sync_loop(self):
         while not self._stop.is_set():
             for p in list(self.peers):
@@ -218,25 +245,54 @@ class Node:
                 self.end_headers()
                 self.wfile.write(body)
 
-            def do_GET(self):
-                node.tracker.inbound_seen(self.headers, self.client_address[0])
+            timeout = netguard.SOCKET_TIMEOUT      # slow or stalled clients are cut off
+
+            def _guarded(self, heavy, fn):
+                ip = self.client_address[0]
+                g = node.guard
+                if g.blocked_now(ip):
+                    return self._send(403, {"error": "blocked for sending invalid data - try again later"})
+                if not g.allow(ip, heavy):
+                    return self._send(429, {"error": "too many requests - slow down"})
+                local = g.is_local(ip)               # this PC (your own pool, miner, dashboard) is never limited
+                if not local and not g.inflight.acquire(blocking=False):
+                    return self._send(503, {"error": "node busy - try again"})
                 try:
-                    node._get(self)
+                    node.tracker.inbound_seen(self.headers, ip)
+                    fn()
                 except ValidationError as e:
+                    if self.command == "POST":
+                        g.strike(ip, str(e)[:60])
                     self._send(400, {"error": str(e)})
+                except (ConnectionError, TimeoutError):
+                    pass
                 except Exception as e:
-                    self._send(500, {"error": repr(e)})
+                    node.log(f"[api] error on {self.command} {self.path[:60]} from {ip}: {e!r}"[:300])
+                    self._send(500, {"error": "internal error"})
+                finally:
+                    if not local:
+                        g.inflight.release()
+
+            def do_GET(self):
+                heavy = self.path.startswith("/template")
+                self._guarded(heavy, lambda: node._get(self))
 
             def do_POST(self):
-                node.tracker.inbound_seen(self.headers, self.client_address[0])
-                try:
-                    n = int(self.headers.get("Content-Length", 0))
-                    data = json.loads(self.rfile.read(n) or b"{}")
+                def run():
+                    try:
+                        n = int(self.headers.get("Content-Length", 0))
+                    except ValueError:
+                        n = -1
+                    if not 0 <= n <= netguard.MAX_BODY:
+                        return self._send(413, {"error": "request too large"})
+                    try:
+                        data = json.loads(self.rfile.read(n) or b"{}")
+                    except (ValueError, UnicodeDecodeError):
+                        raise ValidationError("request is not valid JSON")
+                    if not isinstance(data, dict):
+                        raise ValidationError("request must be a JSON object")
                     node._post(self, data)
-                except ValidationError as e:
-                    self._send(400, {"error": str(e)})
-                except Exception as e:
-                    self._send(500, {"error": repr(e)})
+                self._guarded(True, run)
 
         from .winkeep import harden_console_process
         harden_console_process()         # no QuickEdit freezes, no efficiency-mode throttling
@@ -245,6 +301,9 @@ class Node:
         threading.Thread(target=self._peer_file_loop, daemon=True).start()
         threading.Thread(target=self._glory_loop, daemon=True).start()
         threading.Thread(target=self._bounty_loop, daemon=True).start()
+        if self.backups:
+            threading.Thread(target=self._backup_loop, daemon=True).start()
+        threading.Thread(target=self._verify_loop, daemon=True).start()
         if self.use_seeds:
             threading.Thread(target=self._seed_loop, daemon=True).start()
         self.log(f"{params.COIN_NAME} node v{params.VERSION} ({self.chain.network}) by "
@@ -263,6 +322,8 @@ class Node:
         except Exception:
             pass
         self.log(f"  height    : {self.chain.height}")
+        if self.backups:
+            self.log(f"  backups   : {self.backups.dir} (every {backup.EVERY_SECONDS // 60} minutes)")
         self.log(f"  API       : http://{self.host}:{self.port}   dashboard: http://"
                  f"{'127.0.0.1' if self.host == '0.0.0.0' else self.host}:{self.port}/")
         dash = f"http://127.0.0.1:{self.port}/"
@@ -535,6 +596,18 @@ class Node:
             return h._send(200, FAVICON, "image/svg+xml")
         if route == "info":
             return h._send(200, self.info())
+        if route == "solopool":
+            out = {"online": False}
+            try:
+                with urllib.request.urlopen("http://127.0.0.1:19431/stats", timeout=3) as r:
+                    p = json.loads(r.read().decode()).get("pool") or {}
+                out = {"online": True}
+                for k in ("hashrate_estimate", "miners", "workers", "blocks_found",
+                          "blocks_confirmed", "blocks_orphaned", "fee_percent"):
+                    out[k] = float(p.get(k) or 0)
+            except Exception:
+                pass
+            return h._send(200, out)
         if route == "poolminers":
             return h._send(200, self.pool_miners())
         if route == "poolme":
@@ -679,17 +752,40 @@ class Node:
             txid = self.submit_tx(Transaction.from_dict(data))
             return h._send(200, {"txid": txid})
         if route == "peers":
-            url = str(data.get("url", "")).rstrip("/")
-            if url.startswith("http") and url != self.public_url.rstrip("/"):
-                if url not in self.peers:
+            raw = str(data.get("url", "")).strip().rstrip("/")
+            if self._is_local(h):                 # you, on this PC, may add any address (e.g. a LAN node)
+                url = raw if raw.startswith(("http://", "https://")) and len(raw) <= 200 else ""
+            else:                                 # others: public internet nodes only, checked first
+                url = netguard.public_peer_url(raw)
+            if not url:
+                raise ValidationError("peer address must be a public http(s)://host:port")
+            if url != (self.public_url or "").rstrip("/") and url not in self.peers:
+                if len(self.peers) >= netguard.MAX_PEERS:
+                    return h._send(503, {"error": "peer list is full"})
+                if self._is_local(h):
                     self.peers.add(url)
                     self.log(f"[peer] added {url}")
+                else:
+                    threading.Thread(target=self._check_then_add_peer, args=(url,), daemon=True).start()
             return h._send(200, {"peers": sorted(self.peers)})
         return h._send(404, {"error": "unknown endpoint"})
 
+    def _check_then_add_peer(self, url):
+        """Only a real node of this same network (same genesis block) becomes a peer."""
+        try:
+            info = http_json(url + "/info", timeout=8)
+            if info.get("genesis") != self.chain.genesis.hash:
+                self.log(f"[peer] refused {url}: it is not a {params.COIN_NAME} {self.chain.network} node")
+                return
+        except Exception:
+            return
+        if len(self.peers) < netguard.MAX_PEERS and url not in self.peers:
+            self.peers.add(url)
+            self.log(f"[peer] added {url} (checked: same network)")
+
     @staticmethod
     def _is_local(h):
-        return h.client_address[0] in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
+        return netguard.Guard.is_local(h.client_address[0])
 
     @staticmethod
     def _default_payout():

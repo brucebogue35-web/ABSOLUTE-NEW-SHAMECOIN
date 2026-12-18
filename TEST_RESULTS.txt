@@ -1,0 +1,140 @@
+SHAME COIN test run Mon 14/12/2026 14:20:21.03 
+test_bad_hash_found_in_background (test_backup_checkpoints.AutoCheckpoints.test_bad_hash_found_in_background) ... ok
+test_edited_block_under_a_checkpoint_is_caught (test_backup_checkpoints.AutoCheckpoints.test_edited_block_under_a_checkpoint_is_caught) ... C:\Users\bruce\OneDrive\Desktop\PeakMiner v2.8.0\00\SHAMECOIN_FULL_LOT_v4.0.1_by_Bruce_Bogue\SHAMECOIN_FULL_LOT\SHAMECOIN\tests\test_backup_checkpoints.py:53: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Users\\bruce\\AppData\\Local\\Temp\\tmpp06cgj_z\\blocks.jsonl' mode='r' encoding='cp1252'>
+  lines = open(a.path).read().splitlines()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\bruce\OneDrive\Desktop\PeakMiner v2.8.0\00\SHAMECOIN_FULL_LOT_v4.0.1_by_Bruce_Bogue\SHAMECOIN_FULL_LOT\SHAMECOIN\tests\test_backup_checkpoints.py:57: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Users\\bruce\\AppData\\Local\\Temp\\tmpp06cgj_z\\blocks.jsonl' mode='w' encoding='cp1252'>
+  open(a.path, "w").write("\n".join(lines) + "\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_fast_restart_gives_the_same_chain_and_rechecks (test_backup_checkpoints.AutoCheckpoints.test_fast_restart_gives_the_same_chain_and_rechecks) ... ok
+test_forged_checkpoint_means_a_full_check (test_backup_checkpoints.AutoCheckpoints.test_forged_checkpoint_means_a_full_check) ... C:\Users\bruce\OneDrive\Desktop\PeakMiner v2.8.0\00\SHAMECOIN_FULL_LOT_v4.0.1_by_Bruce_Bogue\SHAMECOIN_FULL_LOT\SHAMECOIN\tests\test_backup_checkpoints.py:44: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Users\\bruce\\AppData\\Local\\Temp\\tmpr2zwi137\\auto_checkpoints.json' mode='r' encoding='cp1252'>
+  d = json.load(open(a.auto_path))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\bruce\OneDrive\Desktop\PeakMiner v2.8.0\00\SHAMECOIN_FULL_LOT_v4.0.1_by_Bruce_Bogue\SHAMECOIN_FULL_LOT\SHAMECOIN\tests\test_backup_checkpoints.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Users\\bruce\\AppData\\Local\\Temp\\tmpr2zwi137\\auto_checkpoints.json' mode='w' encoding='cp1252'>
+  json.dump(d, open(a.auto_path, "w"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_noted_every_n_blocks_once_deep (test_backup_checkpoints.AutoCheckpoints.test_noted_every_n_blocks_once_deep) ... ok
+test_cut_short_blocks_are_repaired (test_backup_checkpoints.Backups.test_cut_short_blocks_are_repaired) ... C:\Users\bruce\OneDrive\Desktop\PeakMiner v2.8.0\00\SHAMECOIN_FULL_LOT_v4.0.1_by_Bruce_Bogue\SHAMECOIN_FULL_LOT\SHAMECOIN\tests\test_backup_checkpoints.py:87: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Users\\bruce\\AppData\\Local\\Temp\\tmp5gvewzs5\\blocks.jsonl' mode='r' encoding='cp1252'>
+  lines = open(self.c.path).read().splitlines()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\bruce\OneDrive\Desktop\PeakMiner v2.8.0\00\SHAMECOIN_FULL_LOT_v4.0.1_by_Bruce_Bogue\SHAMECOIN_FULL_LOT\SHAMECOIN\tests\test_backup_checkpoints.py:88: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Users\\bruce\\AppData\\Local\\Temp\\tmp5gvewzs5\\blocks.jsonl' mode='w' encoding='cp1252'>
+  open(self.c.path, "w").write("\n".join(lines[:6]) + "\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_deleted_blocks_come_back (test_backup_checkpoints.Backups.test_deleted_blocks_come_back) ... ok
+test_pool_balances_are_copied (test_backup_checkpoints.Backups.test_pool_balances_are_copied) ... C:\Users\bruce\OneDrive\Desktop\PeakMiner v2.8.0\00\SHAMECOIN_FULL_LOT_v4.0.1_by_Bruce_Bogue\SHAMECOIN_FULL_LOT\SHAMECOIN\tests\test_backup_checkpoints.py:103: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Users\\bruce\\AppData\\Local\\Temp\\tmpmkxabrao\\pool_state.json' mode='w' encoding='cp1252'>
+  open(p, "w").write('{"x": 1}')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\bruce\OneDrive\Desktop\PeakMiner v2.8.0\00\SHAMECOIN_FULL_LOT_v4.0.1_by_Bruce_Bogue\SHAMECOIN_FULL_LOT\SHAMECOIN\tests\test_backup_checkpoints.py:105: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Users\\bruce\\AppData\\Local\\Temp\\tmpd52m185e\\pool\\pool_state_latest.json' mode='r' encoding='cp1252'>
+  self.assertEqual(open(os.path.join(self.root, "pool", "pool_state_latest.json")).read(), '{"x": 1}')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_short_chain_never_replaces_a_longer_backup (test_backup_checkpoints.Backups.test_short_chain_never_replaces_a_longer_backup) ... ok
+test_address (test_shamecoin.TestAddressesAndWallet.test_address) ... ok
+test_amounts (test_shamecoin.TestAddressesAndWallet.test_amounts) ... ok
+test_encrypted_wallet (test_shamecoin.TestAddressesAndWallet.test_encrypted_wallet) ... ok
+test_difficulty_targets_30_seconds (test_shamecoin.TestBlockTiming.test_difficulty_targets_30_seconds) ... ok
+test_no_pick_before_the_end (test_shamecoin.TestBounty.test_no_pick_before_the_end) ... ok
+test_node_route_and_command (test_shamecoin.TestBounty.test_node_route_and_command) ... ok
+test_nothing_is_recorded_outside_the_bounty_dates (test_shamecoin.TestBounty.test_nothing_is_recorded_outside_the_bounty_dates) ... ok
+test_setup_checks (test_shamecoin.TestBounty.test_setup_checks) ... ok
+test_who_is_in_the_draw (test_shamecoin.TestBounty.test_who_is_in_the_draw) ... ok
+test_block_file_survives_half_written_line (test_shamecoin.TestChain.test_block_file_survives_half_written_line) ... ok
+test_difficulty_adjusts (test_shamecoin.TestChain.test_difficulty_adjusts) ... ok
+test_genesis (test_shamecoin.TestChain.test_genesis) ... ok
+test_halving_enforced_by_nodes (test_shamecoin.TestChain.test_halving_enforced_by_nodes) ... ok
+test_halving_every_two_years_and_cap (test_shamecoin.TestChain.test_halving_every_two_years_and_cap) ... ok
+test_mining_reward_and_maturity (test_shamecoin.TestChain.test_mining_reward_and_maturity) ... ok
+test_node_reads_official_node_list_from_website (test_shamecoin.TestChain.test_node_reads_official_node_list_from_website) ... C:\Users\bruce\AppData\Local\Programs\Python\Python312\Lib\unittest\case.py:669: ResourceWarning: unclosed <socket.socket fd=632, family=2, type=1, proto=0, laddr=('127.0.0.1', 64749)>
+  function, args, kwargs = self._cleanups.pop()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_official_node_list (test_shamecoin.TestChain.test_official_node_list) ... ok
+test_persistence (test_shamecoin.TestChain.test_persistence) ... ok
+test_rejects_bad_blocks (test_shamecoin.TestChain.test_rejects_bad_blocks) ... ok
+test_rejects_bad_transactions (test_shamecoin.TestChain.test_rejects_bad_transactions) ... ok
+test_reorg_to_most_work (test_shamecoin.TestChain.test_reorg_to_most_work) ... ok
+test_transfer_and_fees (test_shamecoin.TestChain.test_transfer_and_fees) ... ok
+test_same_clock_tick_keeps_the_newer_height (test_shamecoin.TestConnectedNodes.test_same_clock_tick_keeps_the_newer_height)
+Windows' clock moves only every ~15 ms, so both contacts can get the same time. ... ok
+test_tracking_counting_and_files (test_shamecoin.TestConnectedNodes.test_tracking_counting_and_files) ... ok
+test_two_live_nodes_see_each_other (test_shamecoin.TestConnectedNodes.test_two_live_nodes_see_each_other) ... ok
+test_http_control_checks_mode_and_reports_problems (test_shamecoin.TestDashboardMiningControl.test_http_control_checks_mode_and_reports_problems) ... ok
+test_node_miner_mines_on_the_pool_and_stops (test_shamecoin.TestDashboardMiningControl.test_node_miner_mines_on_the_pool_and_stops) ... skipped 'needs a C compiler'
+test_pool_miner_list_when_no_pool_is_running (test_shamecoin.TestDashboardMiningControl.test_pool_miner_list_when_no_pool_is_running) ... ok
+test_cannot_skip_or_redirect_fee (test_shamecoin.TestDeveloperFee.test_cannot_skip_or_redirect_fee) ... ok
+test_network_fees_saved_and_paid_hourly (test_shamecoin.TestDeveloperFee.test_network_fees_saved_and_paid_hourly) ... ok
+test_paid_every_interval_and_supply_unchanged (test_shamecoin.TestDeveloperFee.test_paid_every_interval_and_supply_unchanged) ... ok
+test_saved_fees_survive_a_restart (test_shamecoin.TestDeveloperFee.test_saved_fees_survive_a_restart) ... ok
+test_schedule (test_shamecoin.TestDeveloperFee.test_schedule) ... ok
+test_address_is_locked_in (test_shamecoin.TestDeveloperLock.test_address_is_locked_in) ... ok
+test_edited_address_refuses_to_run_mainnet (test_shamecoin.TestDeveloperLock.test_edited_address_refuses_to_run_mainnet) ... ok
+test_release_sign_and_verify (test_shamecoin.TestDeveloperLock.test_release_sign_and_verify) ... ok
+test_setter_removed (test_shamecoin.TestDeveloperLock.test_setter_removed) ... ok
+test_rfc8032_vector_1 (test_shamecoin.TestEd25519.test_rfc8032_vector_1) ... ok
+test_rfc8032_vector_2 (test_shamecoin.TestEd25519.test_rfc8032_vector_2) ... ok
+test_chain_stats_count_blocks_treasury_and_follow_reorgs (test_shamecoin.TestGlory.test_chain_stats_count_blocks_treasury_and_follow_reorgs) ... ok
+test_node_endpoints (test_shamecoin.TestGlory.test_node_endpoints) ... ok
+test_ranks (test_shamecoin.TestGlory.test_ranks) ... ok
+test_trophies_are_recorded_from_the_real_miner (test_shamecoin.TestGlory.test_trophies_are_recorded_from_the_real_miner) ... ok
+test_gpu_miner_mines_real_blocks_on_a_node (test_shamecoin.TestGpu.test_gpu_miner_mines_real_blocks_on_a_node) ... skipped 'needs a C compiler'
+test_gpu_only_no_cpu_miner (test_shamecoin.TestGpu.test_gpu_only_no_cpu_miner) ... ok
+test_intensity_duty_cycle (test_shamecoin.TestGpu.test_intensity_duty_cycle) ... ok
+test_kernel_bit_identical_to_python (test_shamecoin.TestGpu.test_kernel_bit_identical_to_python) ... skipped 'needs a C compiler'
+test_not_detected_means_no_mining (test_shamecoin.TestGpu.test_not_detected_means_no_mining) ... skipped 'a real GPU is present'
+test_nvidia_smi_parsing (test_shamecoin.TestGpu.test_nvidia_smi_parsing) ... ok
+test_self_test_refuses_a_bad_gpu (test_shamecoin.TestGpu.test_self_test_refuses_a_bad_gpu) ... skipped 'needs a C compiler'
+test_target_check_exact (test_shamecoin.TestGpu.test_target_check_exact) ... skipped 'needs a C compiler'
+test_thermal_guard (test_shamecoin.TestGpu.test_thermal_guard) ... ok
+test_node_refuses_oversized_requests_and_future_blocks (test_shamecoin.TestHardening.test_node_refuses_oversized_requests_and_future_blocks) ... ok
+test_only_the_developer_signature_unlocks_changed_code (test_shamecoin.TestHardening.test_only_the_developer_signature_unlocks_changed_code) ... ok
+test_peer_addresses_and_limits (test_shamecoin.TestHardening.test_peer_addresses_and_limits) ... ok
+test_log_never_blocks_when_console_frozen (test_shamecoin.TestMinimisedMiningSafety.test_log_never_blocks_when_console_frozen) ... ok
+test_throttling_struct_layout (test_shamecoin.TestMinimisedMiningSafety.test_throttling_struct_layout) ... ok
+test_windows_helpers_safe_everywhere (test_shamecoin.TestMinimisedMiningSafety.test_windows_helpers_safe_everywhere) ... ok
+test_ledger_survives_restart (test_shamecoin.TestPool.test_ledger_survives_restart) ... ok
+test_miner_finds_the_pool_on_this_pc (test_shamecoin.TestPool.test_miner_finds_the_pool_on_this_pc)
+A pool miner on the pool's own PC must connect to 127.0.0.1, not the public IP (routers ... ok
+test_pool_end_to_end_shares_blocks_and_payouts (test_shamecoin.TestPool.test_pool_end_to_end_shares_blocks_and_payouts) ... skipped 'needs a C compiler'
+test_pplns_split_fee_and_rounding (test_shamecoin.TestPool.test_pplns_split_fee_and_rounding) ... ok
+test_stratum_rejects_bad_input (test_shamecoin.TestPool.test_stratum_rejects_bad_input) ... ok
+test_stratum_url_parsing (test_shamecoin.TestPool.test_stratum_url_parsing) ... ok
+test_vardiff_moves_toward_target_rate (test_shamecoin.TestPool.test_vardiff_moves_toward_target_rate) ... ok
+test_flooding_miner_is_never_banned_and_blocks_are_never_dropped (test_shamecoin.TestPoolFastMiners.test_flooding_miner_is_never_banned_and_blocks_are_never_dropped) ... ok
+test_one_bad_rig_does_not_block_its_whole_ip (test_shamecoin.TestPoolFastMiners.test_one_bad_rig_does_not_block_its_whole_ip) ... ok
+test_crash_before_send_then_restart_pays_exactly_once (test_shamecoin.TestPoolMoneySafety.test_crash_before_send_then_restart_pays_exactly_once) ... ok
+test_damaged_state_file_uses_backup_and_never_starts_from_zero (test_shamecoin.TestPoolMoneySafety.test_damaged_state_file_uses_backup_and_never_starts_from_zero) ... ok
+test_node_loses_mempool_payout_is_resent_once (test_shamecoin.TestPoolMoneySafety.test_node_loses_mempool_payout_is_resent_once) ... ok
+test_nonce_used_by_other_tx_puts_payout_back_then_pays (test_shamecoin.TestPoolMoneySafety.test_nonce_used_by_other_tx_puts_payout_back_then_pays) ... ok
+test_payout_round_says_why_it_waits_and_retries (test_shamecoin.TestPoolMoneySafety.test_payout_round_says_why_it_waits_and_retries)
+A payout round that can't go (node away, last payout still confirming) must say why, and must be ... ok
+test_unreachable_node_never_orphans_blocks (test_shamecoin.TestPoolMoneySafety.test_unreachable_node_never_orphans_blocks) ... ok
+test_ledger_rules_and_old_files (test_shamecoin.TestPoolReferrals.test_ledger_rules_and_old_files) ... ok
+test_password_forms (test_shamecoin.TestPoolReferrals.test_password_forms) ... ok
+test_referred_miner_shows_on_the_pool (test_shamecoin.TestPoolReferrals.test_referred_miner_shows_on_the_pool) ... ok
+test_idle_miner_gets_easier_work (test_shamecoin.TestPoolRobustness.test_idle_miner_gets_easier_work) ... ok
+test_line_reader_keeps_partial_messages_across_timeouts (test_shamecoin.TestPoolRobustness.test_line_reader_keeps_partial_messages_across_timeouts) ... ok
+test_only_the_miner_coinbase_is_shared (test_shamecoin.TestPoolRobustness.test_only_the_miner_coinbase_is_shared) ... ok
+test_share_log_stays_small_and_fair (test_shamecoin.TestPoolRobustness.test_share_log_stays_small_and_fair) ... ok
+test_garbage_and_slow_clients_never_stop_the_pool (test_shamecoin.TestPoolUnderStress.test_garbage_and_slow_clients_never_stop_the_pool) ... ok
+test_miners_survive_pool_restart_and_silent_pool (test_shamecoin.TestPoolUnderStress.test_miners_survive_pool_restart_and_silent_pool) ... skipped 'needs a C compiler'
+test_package_is_built_even_when_windows_locks_the_old_one (test_shamecoin.TestPublicPackage.test_package_is_built_even_when_windows_locks_the_old_one)
+Windows: a File Explorer window open in dist\public, or OneDrive syncing it, stops the old ... ok
+test_public_package_contents_and_signature (test_shamecoin.TestPublicPackage.test_public_package_contents_and_signature) ... ok
+test_deterministic_and_sensitive (test_shamecoin.TestShamehash.test_deterministic_and_sensitive) ... ok
+test_known_vector (test_shamecoin.TestShamehash.test_known_vector) ... ok
+test_new_developer_address_and_genesis (test_shamecoin.TestV4NetworkRestart.test_new_developer_address_and_genesis) ... ok
+test_old_network_blocks_are_moved_aside (test_shamecoin.TestV4NetworkRestart.test_old_network_blocks_are_moved_aside) ... ok
+test_pool_balances_from_old_network_are_set_aside (test_shamecoin.TestV4NetworkRestart.test_pool_balances_from_old_network_are_set_aside) ... ok
+test_v3_transactions_cannot_be_replayed (test_shamecoin.TestV4NetworkRestart.test_v3_transactions_cannot_be_replayed) ... ok
+test_create_in_chosen_folder_and_load (test_shamecoin.TestWalletStore.test_create_in_chosen_folder_and_load) ... ok
+test_find_wallet_by_address_in_desktop_subfolder (test_shamecoin.TestWalletStore.test_find_wallet_by_address_in_desktop_subfolder) ... ok
+test_password_rule (test_shamecoin.TestWalletStore.test_password_rule) ... ok
+test_rejects_bad_files (test_shamecoin.TestWalletStore.test_rejects_bad_files) ... ok
+
+----------------------------------------------------------------------
+Ran 103 tests in 106.974s
+
+OK (skipped=8)

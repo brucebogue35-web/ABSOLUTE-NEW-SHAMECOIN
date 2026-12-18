@@ -1,5 +1,6 @@
 """Blockchain storage, fork choice (most cumulative work), reorgs and mempool."""
 
+import hashlib
 import json
 import os
 import threading
@@ -8,6 +9,7 @@ import time
 from . import params
 from .core import (Block, State, Transaction, ValidationError, check_header,
                    make_genesis, next_target)
+from .shamehash import shamehash
 
 
 class TamperedCopyError(SystemExit):
@@ -32,18 +34,24 @@ class Blockchain:
         self.data_dir = data_dir
         os.makedirs(data_dir, exist_ok=True)
         self.path = os.path.join(data_dir, "blocks.jsonl")
+        self.auto_path = os.path.join(data_dir, "auto_checkpoints.json")
+        self.trusted_up_to = 0
         self.lock = threading.RLock()
 
         g = make_genesis(self.net)
         check_developer_lock(g, network)
         self.genesis = g
+        self._reset()
+        self._load()
+
+    def _reset(self):
+        g = self.genesis
         self.blocks = {g.hash: g}           # every known valid-header block
         self.work = {g.hash: g.work()}      # cumulative work
         self.invalid = set()
         self.main = [g.hash]                # best chain, index = height
         self.state = State()
         self.mempool = {}                   # txid -> Transaction
-        self._load()
 
     # ------------------------------------------------------------ storage
     def _set_aside_old_network(self):
@@ -67,7 +75,7 @@ class Blockchain:
         os.replace(self.path, aside)
         self.old_network_file = aside
 
-    def _load(self):
+    def _load(self, full=False):
         self.old_network_file = None
         if not os.path.exists(self.path):
             return
@@ -75,18 +83,139 @@ class Blockchain:
         if not os.path.exists(self.path):
             return
         loaded = 0
+        # Up to the newest local checkpoint, a block's SHAMEHASH is taken from the file instead of
+        # being worked out again; the checkpoint's fingerprint of every block header up to it is
+        # checked straight after, and the hashes are re-checked in the background (verify_trusted).
+        full = full or bool(os.environ.get("SHAME_FULL_CHECK"))
+        auto = {} if full else self._read_auto()
+        pinned = max(auto, default=0)
+        self._loading = True            # side branches are only stored; the best chain is chosen once
         with open(self.path, "r", encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
                 if not line:
                     continue
                 try:
-                    b = Block.from_dict(json.loads(line))
+                    d = json.loads(line)
+                    b = Block.from_dict(d)
+                    if b.height <= pinned and isinstance(d.get("hash"), str) and len(d["hash"]) == 64:
+                        b._hash = d["hash"]
                     if self._add(b, persist=False, check_time=False):
                         loaded += 1
                 except (ValidationError, json.JSONDecodeError, ValueError):
                     continue
+        self._loading = False
+        self._settle_best()
         self.loaded = loaded
+        if pinned and not self._auto_matches(auto):
+            # something in the file doesn't match the checkpoints: check every block properly
+            self._drop_auto()
+            self._reset()
+            self._load(full=True)
+            return
+        self.trusted_up_to = pinned
+        self._note_auto()
+
+    def _settle_best(self):
+        """After loading, move once to the best chain (instead of replaying the whole chain from
+        block 0 every time an old side branch in the file overtook the main one)."""
+        for _ in range(100):
+            parents = {b.prev_hash for b in self.blocks.values()}
+            best = None
+            for h in list(self.blocks):
+                if h in parents or h in self.invalid or h == self.main[-1]:
+                    continue
+                try:
+                    if self._rank(h) > self._rank(best or self.main[-1]):
+                        best = h
+                except KeyError:              # part of its branch was removed as bad
+                    self.invalid.add(h)
+            if best is None:
+                return
+            try:
+                if self._reorganize(best):
+                    return
+            except KeyError:
+                self.invalid.add(best)
+            # that branch had a bad block (now removed): look again, its good part may still win
+
+    # ------------------------------------------------------------ local checkpoints
+    def _fingerprints(self, upto):
+        """SHA-256 of every main-chain header and its hash from block 1 up to each height in upto."""
+        out, want, h = {}, set(upto), hashlib.sha256()
+        for i in range(1, min(max(want, default=0), self.height) + 1):
+            b = self.blocks[self.main[i]]
+            h.update(b.header() + bytes.fromhex(b.hash))
+            if i in want:
+                out[i] = h.hexdigest()
+        return out
+
+    def _read_auto(self):
+        try:
+            with open(self.auto_path, "r", encoding="utf-8") as f:
+                d = json.load(f)
+            if d.get("genesis") != self.genesis.hash:
+                return {}
+            pts = {int(h): v for h, v in d.get("points", {}).items()}
+            return {h: {"hash": str(v["hash"]), "fingerprint": str(v["fingerprint"])}
+                    for h, v in pts.items() if h > 0 and h % params.AUTO_CHECKPOINT_EVERY == 0}
+        except (OSError, ValueError, AttributeError, TypeError, KeyError):
+            return {}
+
+    def _auto_matches(self, auto):
+        if any(h >= len(self.main) or self.main[h] != v["hash"] for h, v in auto.items()):
+            return False
+        fps = self._fingerprints(auto)
+        return all(fps.get(h) == v["fingerprint"] for h, v in auto.items())
+
+    def _drop_auto(self):
+        try:
+            os.remove(self.auto_path)
+        except OSError:
+            pass
+
+    def _note_auto(self):
+        """Note every 1200th block that is now buried deeper than a reorg can reach."""
+        every = params.AUTO_CHECKPOINT_EVERY
+        deep = self.height - params.MAX_REORG_DEPTH
+        if deep < every:
+            return
+        heights = list(range(every, deep + 1, every))
+        have = self._read_auto()
+        if sorted(have) == heights and all(have[h]["hash"] == self.main[h] for h in heights):
+            return
+        fps = self._fingerprints(heights)
+        tmp = self.auto_path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump({"genesis": self.genesis.hash, "every": every,
+                       "points": {str(h): {"hash": self.main[h], "fingerprint": fps[h]} for h in heights}},
+                      f, indent=1)
+        os.replace(tmp, self.auto_path)
+
+    def verify_trusted(self):
+        """Work out again, in the background, the SHAMEHASH of the blocks a fast restart took on trust.
+        Returns the height of the first bad block, or None when they are all good."""
+        for h in range(1, self.trusted_up_to + 1):
+            with self.lock:
+                if h >= len(self.main):
+                    return None
+                b = self.blocks[self.main[h]]
+            if shamehash(b.header()).hex() != b.hash or int(b.hash, 16) > b.target:
+                self._drop_auto()
+                return h
+            time.sleep(0.001)          # stay out of the way of mining
+        self.trusted_up_to = 0
+        return None
+
+    def follow(self, tip_hash) -> bool:
+        """Move to a better chain made of blocks already checked (used when repairing from a backup)."""
+        with self.lock:
+            if tip_hash in self.main or tip_hash not in self.blocks:
+                return False
+            if self._rank(tip_hash) <= self._rank(self.main[-1]) or not self._reorganize(tip_hash):
+                return False
+            self._note_auto()
+            return True
 
     def _persist(self, b: Block):
         # If the node was closed half-way through writing a block, the file ends without a newline.
@@ -170,10 +299,14 @@ class Blockchain:
             self.state = new_state
             self.main.append(b.hash)
             self._refresh_mempool()
+            if persist and (self.height - params.MAX_REORG_DEPTH) % params.AUTO_CHECKPOINT_EVERY == 0:
+                self._note_auto()
             return True
 
         # side branch
         self._store(b, persist)
+        if getattr(self, "_loading", False):
+            return True
         if self._rank(b.hash) > self._rank(self.main[-1]):
             if persist and self.reorg_depth(b.hash) > params.MAX_REORG_DEPTH:
                 self.refused_reorgs = getattr(self, "refused_reorgs", 0) + 1
@@ -253,6 +386,8 @@ class Blockchain:
 
     # ------------------------------------------------------------ mempool
     def _refresh_mempool(self):
+        if not self.mempool:          # nothing waiting: don't re-read the last 200 blocks every time
+            return
         confirmed = {t.txid for h in self.main[-200:] for t in self.blocks[h].txs}
         txs = [t for t in self.mempool.values() if t.txid not in confirmed]
         self.mempool = {}

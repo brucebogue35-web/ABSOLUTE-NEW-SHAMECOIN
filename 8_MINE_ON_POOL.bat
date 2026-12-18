@@ -12,10 +12,10 @@ set "MYADDR="
 for /f "usebackq delims=" %%A in (`python shame.py wallet address 2^>nul`) do set "MYADDR=%%A"
 if defined MYADDR if not "%MYADDR:~0,1%"=="S" set "MYADDR="
 if defined MYADDR (
-  echo  Your stats ^(fill in by themselves^): https://bdude.tail08d105.ts.net/pool?address=%MYADDR%
-  start "" "https://bdude.tail08d105.ts.net/pool?address=%MYADDR%"
+  echo  Your stats ^(fill in by themselves^): https://brucebogue35-web.github.io/pool.html?address=%MYADDR%
+  start "" "https://brucebogue35-web.github.io/pool.html?address=%MYADDR%"
 ) else (
-  echo  Your stats: https://bdude.tail08d105.ts.net/pool  ^(paste your address under My stats^)
+  echo  Your stats: https://brucebogue35-web.github.io/pool.html  ^(paste your address under My stats^)
 )
 echo.
 :loop

@@ -15,6 +15,7 @@ SHAME COIN / SHAMEHASH - created and developed by Bruce Bogue.
 """
 
 import argparse
+import json
 import getpass
 import socket
 import os
@@ -48,12 +49,35 @@ def resolve_wallet(a):
     return p
 
 
+def require_seal():
+    """Refuse to run unless every program file is exactly as the developer signed it."""
+    from shamecoin import release
+    ok, why, lines = release.seal_check(HERE)
+    if ok:
+        print(f"  Code seal OK - {why}")
+        return
+    print()
+    print(f"  ===== {params.COIN_NAME} WILL NOT START: CODE SEAL BROKEN =====")
+    print(f"  {why}")
+    for ln in lines[:30]:
+        print(f"    {ln}")
+    print()
+    print("  Only the developer can approve program changes, by signing them with the developer wallet:")
+    print("    run 26_SIGN_RELEASE_BRUCE_ONLY.bat")
+    print("  If YOU did not make or approve these changes, do NOT sign. Restore the files from your backup.")
+    sys.exit(1)
+
+
 def cmd_node(a):
+    if a.network == "mainnet":
+        require_seal()
     data = a.datadir or os.path.join(HERE, "data", a.network)
     host = "0.0.0.0" if a.public else "127.0.0.1"
     from shamecoin.log import make_log
+    from shamecoin import backup
     Node(data, a.network, host, a.port, a.peer, a.public_url, log=make_log(),
-         use_seeds=False if a.no_seeds else None).start(
+         use_seeds=False if a.no_seeds else None,
+         backup_dir=None if a.datadir else backup.default_dir()).start(
         open_browser=a.open, mine=a.mine or a.gpu, intensity=a.intensity)
 
 
@@ -219,6 +243,7 @@ def cmd_gpu_detect(a):
 
 
 def cmd_pool(a):
+    require_seal()
     from shamecoin.pool import Pool
     from shamecoin.log import make_log
     from shamecoin.walletstore import normalise as walletstore_normalise
@@ -240,6 +265,7 @@ def cmd_pool(a):
                  "(2_START_NODE.bat or 05_START_NODE_ONLY.bat), then start the pool.")
     w = _load(a)
     log = make_log()
+    from shamecoin import backup
     datadir = a.datadir if os.path.isabs(a.datadir) else os.path.join(HERE, a.datadir)
     if info.get("network") != "mainnet" and a.datadir == "pool_data":
         datadir = os.path.join(HERE, f"pool_data_{info.get('network')}")
@@ -248,7 +274,8 @@ def cmd_pool(a):
         pool = Pool(w, node_url=a.node, data_dir=datadir, port=a.port, stats_port=a.stats_port,
                     fee_percent=a.fee, min_payout=min_payout,
                     payout_interval=max(60, int(a.payout_minutes * 60)), start_diff=a.start_diff,
-                    public_stratum=public, name=f"{params.COIN_NAME} pool", log=log)
+                    public_stratum=public, name=f"{params.COIN_NAME} pool", log=log,
+                    backup_dir=None if os.path.isabs(a.datadir) else backup.default_dir())
     except RuntimeError as e:
         sys.exit(str(e))
     log(f"Miners connect with:  python shame.py pool-mine --pool {public}")
