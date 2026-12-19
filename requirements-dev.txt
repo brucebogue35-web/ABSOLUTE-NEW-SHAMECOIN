@@ -1,0 +1,5 @@
+# Extra tools for developing / testing SHAME COIN (not needed to run it).
+# The test-suite itself uses only the standard library: python -m unittest discover -s tests -v
+# A C compiler (gcc / clang) is optional: with one, the tests also run the GPU kernel
+# as plain C and check it is bit-identical to the Python SHAMEHASH.
+-r requirements.txt

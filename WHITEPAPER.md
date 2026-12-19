@@ -34,7 +34,9 @@ Height 0, timestamp 2026-12-08 00:00 NZDT, coinbase message:
 > SHAME COIN v4 genesis | SHAMEHASH | 900T supply, halving every 2 years | owner Bruce Bogue | Auckland NZ
 
 The genesis coinbase pays 0 SHAME to the developer address `Sf8wfXeRfLgB6yEXnAEFP94QDDgi22WFuS`, which locks
-that address into the genesis block ID. Nodes refuse to start on mainnet if their genesis doesn't match:
+that address into the genesis block ID. From block 24,000 (v4.1.0) the hourly fee payout goes to Bruce Bogue's
+new developer wallet `SNfysp4WSaTty3yTqnMvhpgpaWzbAqcrv9` instead; the genesis block and all earlier blocks are unchanged.
+Nodes refuse to start on mainnet if their genesis doesn't match:
 
 Mainnet genesis hash: `007e4f776a3c5d1d04b802d98a16f34ac4398b6e24a6960b2ede313b86c71851`
 

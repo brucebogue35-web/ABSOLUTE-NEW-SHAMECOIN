@@ -10,7 +10,7 @@ COIN_NAME = "SHAME COIN"
 TICKER = "SHAME"
 ALGORITHM = "SHAMEHASH"
 DEVELOPER = "Bruce Bogue"
-VERSION = "4.0.1"
+VERSION = "4.1.0"
 OWNER = "Bruce Bogue"                  # sole owner and developer of SHAME COIN
 
 # 1 SHAME = 100,000,000 blush (smallest unit)
@@ -39,15 +39,31 @@ LAST_REWARD_HEIGHT = MAX_HALVINGS * HALVING_INTERVAL     # 115,711,200
 #     block's reward, and
 #   * the network fees: every transaction fee from the last 120 blocks, saved up by every node and paid
 #     out in that same hourly block (miners never receive transaction fees).
-# Both go to the same address, DEVELOPER_ADDRESS below, in one payment every 120 blocks.
+# Both go to the same address in one payment every 120 blocks: GENESIS_DEVELOPER_ADDRESS up to
+# block 23,999, then the new developer wallet DEVELOPER_ADDRESS from block 24,000 (see below).
 # The 19,050 SHAME is paid while the block reward is at least 19,050 SHAME (the first 14 halving
 # periods, ~28 years); the hourly network-fee payout continues forever.
 # Total supply is unchanged, so the 900,000,000,000,000 SHAME cap still holds.
 #
-# PERMANENT. This address is Bruce Bogue's and is locked into the genesis block (block 0 pays it).
+# PERMANENT. The genesis address is Bruce Bogue's and is locked into the genesis block (block 0 pays it).
 # Editing it changes the genesis block, so an edited copy is a different network: its nodes refuse
 # to start on mainnet (MAINNET_GENESIS_HASH check below) and real SHAME COIN nodes never sync with it.
-DEVELOPER_ADDRESS = "Sf8wfXeRfLgB6yEXnAEFP94QDDgi22WFuS"
+GENESIS_DEVELOPER_ADDRESS = "Sf8wfXeRfLgB6yEXnAEFP94QDDgi22WFuS"
+
+# NEW DEVELOPER WALLET (Bruce Bogue, 19 December 2026). Same chain, same genesis, same balances:
+# from block DEVELOPER_ADDRESS_SWITCH_HEIGHT onward every hourly developer + network fee payout goes
+# to the new wallet below instead of the genesis address. Blocks before that height still pay the
+# genesis address, so every old block stays valid. Every node must run this version before the
+# switch height: an older node rejects the first payout to the new wallet and falls off the chain.
+# The new wallet also signs official releases from now on.
+DEVELOPER_ADDRESS = "SNfysp4WSaTty3yTqnMvhpgpaWzbAqcrv9"
+DEVELOPER_ADDRESS_SWITCH_HEIGHT = {"mainnet": 24_000, "regtest": 1}
+
+
+def developer_address(height: int, network: str = "mainnet") -> str:
+    """The address that must receive the hourly fee payout in block `height`."""
+    switch = DEVELOPER_ADDRESS_SWITCH_HEIGHT.get(network, 1)
+    return DEVELOPER_ADDRESS if height >= switch else GENESIS_DEVELOPER_ADDRESS
 DEV_FEE = 19_050 * COIN
 DEV_FEE_INTERVAL = 120                 # blocks (~1 hour at 30 s blocks)
 
@@ -124,10 +140,10 @@ def dev_fee(height: int) -> int:
 
 def developer_address_set() -> bool:
     from .crypto import is_valid_address
-    return is_valid_address(DEVELOPER_ADDRESS)
+    return is_valid_address(DEVELOPER_ADDRESS) and is_valid_address(GENESIS_DEVELOPER_ADDRESS)
 
 
-# The official mainnet genesis block ID. It commits to DEVELOPER_ADDRESS. If the address (or any
+# The official mainnet genesis block ID. It commits to GENESIS_DEVELOPER_ADDRESS. If the address (or any
 # other genesis setting) is edited, the genesis ID no longer matches and the node refuses to start.
 MAINNET_GENESIS_HASH = "007e4f776a3c5d1d04b802d98a16f34ac4398b6e24a6960b2ede313b86c71851"
 

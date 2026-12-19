@@ -2,6 +2,16 @@
 
 All versions by Bruce Bogue. Newest first.
 
+## 4.1.0 — New developer wallet from block 24,000 (same v4 chain; every node must update before block 24,000)
+- **New developer wallet `SNfysp4WSaTty3yTqnMvhpgpaWzbAqcrv9`.** From block 24,000 every hourly developer fee + network fee
+  payout goes to this wallet. Blocks before 24,000 still pay the genesis address `Sf8wfXeRfLgB6yEXnAEFP94QDDgi22WFuS`, so the
+  genesis block, the whole chain, wallets and pool balances are unchanged.
+- This is a consensus change: a node still on 4.0.x rejects the first payout to the new wallet (block 24,000) and
+  stops following the chain. Update every node before then.
+- Official releases are now signed with the new developer wallet.
+- Node info (`/info`) and the treasury box show the address the next payout goes to, the new wallet, the genesis
+  address and the switch height.
+
 ## 4.0.1 — Pool payouts, pool earnings, a new dashboard look, bounty tracker and referrals (same v4 network, no consensus change)
 Update to 4.0.1 on the same v4 network: the genesis block, developer address, transaction signatures and all
 coin rules are unchanged, so nodes keep their chain, wallets and pool balances, and 4.0.0 and 4.0.1 work together.

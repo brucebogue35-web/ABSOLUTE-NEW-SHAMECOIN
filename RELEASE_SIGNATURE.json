@@ -1,8 +1,8 @@
 {
   "coin": "SHAME COIN",
-  "version": "4.0.1",
-  "developer_address": "Sf8wfXeRfLgB6yEXnAEFP94QDDgi22WFuS",
-  "public_key": "ffb5c9301907476d7cfe7a74d3e75d44fcfbea81f1d2775edd77d717683122a9",
-  "signature": "7119907edc3b62c351ea3c3e20586892dce201e26a65ec2d02bcd66f6dccc8e65fc7f8c90df97ce4df28aa843a4609575416e4841588a78290a6550ab54c0705",
-  "checksums_sha256": "4afb7bc949dee8f42f2bc6584994c6e095893a6d29aad25b3faa9f8a01ade5f4"
+  "version": "4.1.0",
+  "developer_address": "SNfysp4WSaTty3yTqnMvhpgpaWzbAqcrv9",
+  "public_key": "fb273975cce7922381c0b928942e94ad190918eec4c83a3da93697c590ff63ac",
+  "signature": "aa97f2c8954cdacad58cfc27f7f95b8b6c499f6f6ae200eb6eb9a9e4ec2569b1f46fbdc39eaa4617e7c50812e4030e9165a9ed37c6b732a79842671503f5800a",
+  "checksums_sha256": "a3ac21a98cb608d2cab3018c929c024d1ff6be9cd64fc7ec3deb84fbce2d9fab"
 }

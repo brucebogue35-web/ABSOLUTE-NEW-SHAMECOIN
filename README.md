@@ -23,6 +23,11 @@ Version 4.0.1. Python 3.10 or newer. The node, wallets and dashboard need nothin
 | **Mining (GPU only)** | SHAME COIN is mined **on the GPU only**. You need an OpenCL GPU with an up-to-date driver (NVIDIA drivers include OpenCL), plus `pyopencl` and `numpy`: `python -m pip install -r requirements.txt`, or double-click `INSTALL_GPU_SUPPORT.bat` |
 | **GPU heat guard readings** | `nvidia-smi`, which comes with the NVIDIA driver (optional; without it mining continues with no temperature readings) |
 
+<!-- DEV-ONLY -->
+**Running the tests (developer edition):** nothing extra is needed: `python -m unittest discover -s tests -v`.
+A C compiler (gcc or clang) is optional and adds the GPU-kernel-as-C checks.
+<!-- /DEV-ONLY -->
+
 ## Get it from GitHub
 
 ```
@@ -117,6 +122,14 @@ missing, and says what.
 * Running a public node for other PCs: `python3 shame.py node --public --public-url http://THIS-PC-IP:19420`,
   and open the port if the firewall is on: `sudo ufw allow 19420/tcp`.
 
+<!-- DEV-ONLY -->
+### Running the tests on Linux
+```
+sudo apt install -y build-essential      (optional: adds the GPU-kernel-as-C checks)
+python3 -m unittest discover -s tests -v
+```
+<!-- /DEV-ONLY -->
+
 ## 1. What SHAME COIN is
 
 * **A new coin with its own blockchain.** It starts from its own genesis block, so it isn't a fork or copy of
@@ -157,7 +170,7 @@ sign official releases, and the address every fee is paid to. Nobody else is an 
 | Developer fee | **19,050 SHAME every 120 blocks (about once an hour at 30-second blocks)**, taken from that block's reward. The miner gets the rest of that block's reward. Paid while the block reward is at least 19,050 SHAME (the first 14 halving periods, about 28 years). |
 | Network (transaction) fees | **Every transaction fee**, forever, goes to the developer, not the miner. Every node saves them up and they are paid out **once an hour**, in the same block as the developer fee. |
 | When | **Once an hour**: every 120th block pays the developer fee and the saved-up network fees together, in one payment. |
-| Paid to | The same address for both: `Sf8wfXeRfLgB6yEXnAEFP94QDDgi22WFuS` |
+| Paid to | The same address for both: the new developer wallet `SNfysp4WSaTty3yTqnMvhpgpaWzbAqcrv9` from block **24,000** (before that, `Sf8wfXeRfLgB6yEXnAEFP94QDDgi22WFuS`) |
 
 * These are consensus rules. Every node checks every block and rejects any block that leaves out, shrinks or
   redirects the developer fees. Editing the miner won't remove them.
@@ -167,17 +180,22 @@ sign official releases, and the address every fee is paid to. Nobody else is an 
 * The miner prints the fees when it starts, and the node dashboard shows them.
 
 ### Developer address (permanent)
-All developer fees go to **`Sf8wfXeRfLgB6yEXnAEFP94QDDgi22WFuS`**, Bruce Bogue's address. It is permanent:
+From block **24,000** all developer fees go to Bruce Bogue's **new developer wallet `SNfysp4WSaTty3yTqnMvhpgpaWzbAqcrv9`**
+(v4.1.0, 19 December 2026). Blocks 1 to 23,999 paid the genesis address `Sf8wfXeRfLgB6yEXnAEFP94QDDgi22WFuS`, which
+stays locked into the genesis block, so the chain, its history and every balance are unchanged.
+**Every node must run v4.1.0 before block 24,000**: an older node rejects the first payout to the new wallet
+and drops off the network.
 
 * **Hard-coded** in `shamecoin/params.py`. The tool that used to set it has been **removed**, so no launcher,
   command or dashboard setting can change it.
-* **Locked into the genesis block.** Block 0 pays this address, so the address is part of the genesis block's
+* **Locked into the genesis block.** Block 0 pays the genesis address, so the address is part of the genesis block's
   ID: `007e4f776a3c5d1d04b802d98a16f34ac4398b6e24a6960b2ede313b86c71851`.
 * **Edited copies refuse to run on mainnet.** If anyone edits the address, the genesis block changes and no
   longer matches the built-in checkpoint. The node stops with "This copy of SHAME COIN has been modified".
   Even if someone edits the checkpoint too, their copy is a **different network**. Real SHAME COIN nodes check
   the genesis ID before syncing and never connect to it, so it can't touch this chain or its fees.
-* **Every node checks every block.** A block that doesn't pay the developer fees to this address is rejected.
+* **Every node checks every block.** A block that doesn't pay the developer fees to the right address for its
+  height (the genesis address before block 24,000, the new wallet from then on) is rejected.
 
 To be straight about it: no software can stop a person editing files on their own PC. What the points above do
 is make an edited copy useless on the SHAME COIN network. To prove which copies are really yours, sign your
@@ -186,10 +204,26 @@ releases (next section).
 ### Official releases: signed by Bruce only
 * `CHECKSUMS.txt` holds a SHA-256 fingerprint of every file.
 * `VERIFY_RELEASE.bat` (`python shame.py release verify`) lets anyone check that every file matches and the
-  signature belongs to the developer address `Sf8wfXeRfLgB6yEXnAEFP94QDDgi22WFuS`. It names any MODIFIED or
+  signature belongs to the developer wallet `SNfysp4WSaTty3yTqnMvhpgpaWzbAqcrv9`. It names any MODIFIED or
   MISSING file. The node also shows this status when it starts. Only the holder of that address's private
   key (Bruce Bogue) can produce a valid signature, so "OFFICIAL RELEASE" means the files are exactly as he
   released them.
+
+<!-- DEV-ONLY -->
+* `SIGN_RELEASE_BRUCE_ONLY.bat` signs the fingerprints with the private key of `SNfy…crv9` (the new developer wallet). **Any other wallet
+  is refused.** At the `Wallet:` prompt, enter **any one** of: the wallet **file path** (for example
+  `C:\Users\bruce\OneDrive\Desktop\and\shame_wallet.json`), **or** the address
+  `SNfysp4WSaTty3yTqnMvhpgpaWzbAqcrv9` (its wallet file is then searched for in your loaded and recent wallets
+  and in Desktop, Documents and Downloads, including OneDrive), **or** just press Enter to pick the file in a
+  window. Command line: `python shame.py release sign --file <path or address>`. It writes
+  `RELEASE_SIGNATURE.json`. Sign as the very last step before sharing, and change nothing afterwards.
+* **Public package:** `MAKE_PUBLIC_PACKAGE_BRUCE_ONLY.bat` (or `python shame.py release package --sign`) builds
+  a clean, signed ZIP for the public in the `dist` folder. `python shame.py release package --github --sign`
+  builds the **public GitHub edition**: the same public files plus `.gitignore`, `.gitattributes` and a
+  verify-only GitHub check, with this README minus the developer-only sections.
+* This ZIP comes with `CHECKSUMS.txt` but **not yet signed**, because signing needs your private key, which only
+  you have.
+<!-- /DEV-ONLY -->
 
 ## 4. Wallets and passwords
 
@@ -396,6 +430,14 @@ minimised.
 
 ## 7. Quick start (Windows)
 
+<!-- DEV-ONLY -->
+**Before sharing (Bruce only):**
+1. Delete `settings.json`, `data` and any `wallets` folder from the copy you share.
+2. Run `SIGN_RELEASE_BRUCE_ONLY.bat` with the wallet for `SNfysp4WSaTty3yTqnMvhpgpaWzbAqcrv9`.
+3. Share the folder or ZIP. Friends can run `VERIFY_RELEASE.bat` to confirm it's your official copy.
+
+**Everyone, then:**
+<!-- /DEV-ONLY -->
 0. `VERIFY_RELEASE.bat`: confirms this is the official release from Bruce Bogue.
 1. `1_WALLET_MANAGER.bat`: create a new address or load your wallet file.
 2. `INSTALL_GPU_SUPPORT.bat` (once): installs GPU support and checks that your GPU is **READY** and passes the
@@ -407,6 +449,10 @@ minimised.
 4. `4_WALLET_BALANCE.bat`: shows your spendable and still-locked SHAME.
 5. `5_SEND_SHAME.bat`: sends SHAME. It asks for your wallet password.
 
+<!-- DEV-ONLY -->
+`RUN_TESTS.bat` runs the automated test suite.
+<!-- /DEV-ONLY -->
+
 ## 8. Running a network across several PCs
 
 ### Finding the network automatically
@@ -416,6 +462,11 @@ minimised.
 * The list is only a starting point. Nodes it names must have the same genesis block, and every block is still
   fully checked. Only plain `http(s)://host:port` addresses are used, at most 16.
 * `--no-seeds` switches this off. `--peer URL` still adds a node by hand.
+<!-- DEV-ONLY -->
+* Bruce: the list is `SHAMECOIN_WEBSITE\site\seeds.json`. In the full lot, `06_START_WEBSITE.bat` writes it from
+  `PUBLIC_IP` in `EVERYTHING_SETTINGS.txt`, so if your home IP changes, change it there and restart the website.
+  To add other people's public nodes, edit `seeds.json` by hand.
+<!-- /DEV-ONLY -->
 
 ### Port and connected nodes
 * Nodes connect to each other on **TCP port 19420**. To let miners on the internet connect to your node, run it
@@ -431,6 +482,7 @@ minimised.
     **`connected_nodes.json`** (for programs).
   * `http://127.0.0.1:19420/peers` gives the list as JSON. People viewing a public node from elsewhere don't see
     other nodes' IP addresses.
+
 
 1. On the first PC, run `6_START_PUBLIC_NODE_WITH_PEER.bat`, enter its LAN IP and leave the peer blank.
 2. On each other PC, run the same file and enter the first PC's URL as the peer, for example
@@ -520,6 +572,13 @@ python shame.py pool [--public-host IP] [--port 3333] [--fee 1] [--min-payout 10
 python shame.py release verify                          is this the official, unmodified release?
 python shame.py info                                    network status
 ```
+<!-- DEV-ONLY -->
+Developer only:
+```
+python shame.py release sign --file <path or address>  sign a release (developer wallet only)
+python shame.py release package [--github] [--sign | --file <path or address>]   build the public ZIP in dist/
+```
+<!-- /DEV-ONLY -->
 
 `--network regtest` runs a private test network with very easy difficulty.
 
@@ -588,6 +647,20 @@ shamecoin/crypto.py           addresses
 WHITEPAPER.md                 technical specification
 docs/index.html               the SHAME COIN website (free hosting with GitHub Pages)
 ```
+<!-- DEV-ONLY -->
+Developer edition only (not in the public release):
+```
+SIGN_RELEASE_BRUCE_ONLY.bat   sign the release (developer wallet only)
+MAKE_PUBLIC_PACKAGE_BRUCE_ONLY.bat  build + sign the public packages in dist\ (developer wallet only)
+RUN_TESTS.bat                 automated tests
+requirements-dev.txt          developer extras
+.github/workflows/tests.yml   automatic tests on GitHub (Windows + Linux)
+packaging/public_verify.yml   GitHub check used by the public GitHub edition
+CONTRIBUTING.md               rules for changes
+tests/test_shamecoin.py       automated tests
+tests/cl_host_shim.c          lets the tests run the GPU kernel as plain C on any PC
+```
+<!-- /DEV-ONLY -->
 
 Blockchain data is stored in `data\mainnet\`. Delete it to resync from your peers.
 
@@ -608,6 +681,7 @@ never decide which chain wins (the official checkpoints in `params.py` do that).
 
 ## 12. Testing status
 
+<!-- PUBLIC-ONLY
 Tested by the developer on **Ubuntu 24.04.5 LTS** with Python 3.11, 3.12 and 3.13:
 
 * **Passed:** the full automated test suite (kept in the developer edition), covering signatures, SHAMEHASH,
@@ -620,6 +694,66 @@ Tested by the developer on **Ubuntu 24.04.5 LTS** with Python 3.11, 3.12 and 3.1
   node in the test suite, with its GPU kernel run on the CPU as a test engine.
 * **Not yet confirmed:** GPU mining on a real graphics card (since v1.7.0, the only way to mine); the Windows-only fixes that keep mining going when
   minimised; the Wallet Manager window on Windows. Please report results through GitHub Issues.
+PUBLIC-ONLY -->
+<!-- DEV-ONLY -->
+| What | Result |
+|---|---|
+| v4.0.1: 91 coin and pool tests pass (new: the bounty tracker over a simulated bounty: who stays in the draw (a 2-hour break is fine, more than a day or joining late is out), one node per IP, unregistered nodes listed, the developer and this node left out, the one winner drawn only from the draw or chosen by the developer, nothing recorded outside the dates, the `bounty` command and the node's `/bounty`; referrals: every form of `ref=` password, the first referrer sticks, nobody refers themselves, miners from older pool files kept, and a real referred miner showing on the pool's `/miners`; the glory dashboard's ranks, blocks mined, first and 100th blocks and treasury counted from the chain (also after a reorganisation), trophies recorded from the real miner (a hot run never earns Cool day), and the `/glory`, `/treasury`, `/kingdom` and `miner_first` endpoints; payout rounds that have to wait say why and retry; the dashboard's Miners on the pool list, from a running pool and with no pool; the dashboard's START/STOP runs pool mining inside the node and stops it, then solo mining finds a block; the miner control rejects a bad mode or pool; the new developer address and genesis block, v3-signed transactions rejected, an old v3 block file moved aside, old v3 pool balances set aside, a pool miner on the pool's own PC connects to it directly) |  **Pass** (Linux) |
+| v3.2.0: the coin and pool tests are 70 (new: the public package is still built when Windows locks the old `dist` folder or ZIP; a node seen twice in the same Windows clock tick keeps its newer height). Run by Bruce on Windows 11 (before that fix): 61 passed, 7 skipped (they need a C compiler) and 1 failed, the clock-tick issue, which is fixed in this build. Block explorer: 7 tests pass (`SHAMECOIN_WEBSITE/test_explorer.py`): the address rule matches the wallet, the index matches the node block for block, every address's history adds up exactly to its node balance, waiting transactions show as pending, search finds blocks, hashes, transactions and addresses, a chain reorganisation is followed (replaced blocks removed), the website serves the page and API, and a stopped node gives a clear message instead of an error. Pages checked on desktop and phone width | **Pass** (Linux) |
+| v3.1.1 pool hardening: 68 automated tests pass, including payouts after a crash before sending (paid exactly once after restart), a node that lost its pending transactions (re-sent once), a pool-wallet nonce used by another transaction (put back and paid again), an unreachable node (no false orphans), a damaged state file (backup used; never restarts at zero), garbage input and a client that never reads (pool keeps serving), a flooding miner (never banned; its block-solving share accepted), and miners reconnecting after a pool restart and a frozen pool. **Crash test with real processes:** node + pool + 2 miners, pool killed with `kill -9` twice and the node once while mining; 79 blocks found; every miner's on-chain payouts equalled the pool's records exactly, no duplicate payments, 0 rejected shares, 0 bans | **Pass** (Linux) |
+| v3.1.0 pool: 55 automated tests pass, including the PPLNS split (fee taken, nothing lost to rounding, old shares outside the window get nothing), credits held until maturity and dropped for orphaned blocks, the ledger surviving a restart, every stratum error (unsubscribed, bad address, wrong nonce range, unknown job, above target, unauthorised worker, duplicate, over-long line), vardiff, and an end-to-end run: node + pool + two pool miners (kernel run as C) found blocks, waited for maturity and **both miners were paid on chain** | **Pass** (Linux) |
+| Pool with real GPUs on Windows, over the internet | **Not tested** (no GPU or Windows here). Start `31_START_POOL.bat`, forward port 3333, and mine on it from another PC with `33_MINE_ON_POOL.bat`. |
+| v2.0.0 halving: 45 automated tests pass, including the 2-year halving schedule (213,894,592.74469541 SHAME at launch, halved every 2,103,840 blocks, within 1 SHAME of 900 trillion in total) and nodes rejecting a block that claims the un-halved reward; a live node reports the new reward, next halving block and the new genesis `007e4f77…2075ae` | **Pass** (Linux) |
+| Earlier v1 rules — 36 automated tests: signatures (RFC 8032), SHAMEHASH, flat 10,000 reward with no halving, exact 588B cap, unlocking after 10 blocks, transfers, forged/replayed/overspent/cross-network transactions rejected, bad blocks rejected, longest-chain switching, saving and reloading the chain, difficulty, 500 SHAME developer fee every 120 blocks (once an hour), transaction fees to the developer, blocks that skip/shrink/redirect fees rejected, developer address tool, wallets created and loaded in any folder, tampered wallets rejected, 5+ character password rule, log never blocks mining when the console is frozen, Windows keep-alive helpers safe, 30-second block timing (simulated), GPU kernel bit-identical to Python, GPU target check exact, a bad GPU refused by the self-test, no GPU = no mining, nvidia-smi parsing, heat guard, 85% / 50% intensity duty cycle, GPU miner mining real blocks on a node (kernel run as C on the CPU) | **Pass** (Linux) |
+| v1.6.3 public package: contains the program, launchers and docs, and no tests, workflow, developer launchers, wallets, settings or data; `release verify` passes on it unsigned, and signed with a stand-in key it reports OFFICIAL RELEASE; unzipped, it creates a wallet and mines blocks | **Pass** (Linux) |
+| v1.6.2 signing: entering the address finds its wallet in a `OneDrive\Desktop\and` subfolder, signs, and `release verify` then reports OFFICIAL RELEASE; a quoted path works; a wrong path or another person's address gives a clear message; wrong password refused (tested with a stand-in key, because the real one is yours) | **Pass** (Linux) |
+| v1.6.1 GitHub-ready: full test suite passes on Python 3.11, 3.12 and 3.13; all code parses as Python 3.10; workflow file is valid YAML; a real `git init` → commit → `git clone` round trip produced byte-identical files and `release verify` passed on the clone; `.gitignore` checked to exclude wallets, settings and data while keeping all source files | **Pass** (Linux). The GitHub Actions run on Windows and on Python 3.10 happens after you upload. Check the Actions tab. |
+| v1.6.0 lock: address hard-coded and paid by the genesis block; genesis matches the checkpoint; editing the address makes a mainnet node refuse to start and produces a different genesis; setter tool removed; release signing refuses any wallet but the developer's; verify catches modified, added and missing files and a wrong signer | **Pass** (39 automated tests + live node start, Linux) |
+| Signing with Bruce's real wallet | **Not done here.** It needs your private key, which only you have. Run `SIGN_RELEASE_BRUCE_ONLY.bat`. |
+| v1.5.1 dashboard shows only real numbers: every figure matched the node's own values; no in-between values in 120 rapid samples; "–" and "measuring…" until real data exists | **Pass** (Linux, Chrome) |
+| GPU kernel compiled with a real OpenCL compiler (clang, OpenCL 1.2 and 3.0) | **Pass**, no warnings |
+| Dashboard (v1.5.0): GPU selected on a PC with no GPU support shows "GPU not ready" with the fix and refuses to start; CPU mining (since removed) then worked; 30-second target line; no page errors | **Pass** (Linux, Chrome) |
+| v1.7.0 GPU-only: CPU miner removed; the node refuses a CPU mining request ("GPU only"); CPU launchers gone; the dashboard has GPU controls only, checks the GPU on load and refuses START without one; the GPU miner mines real blocks through the node controller (kernel run as C) | **Pass** (42 automated tests + dashboard check, Linux) |
+| **GPU mining on a real graphics card** (pyopencl, your RTX 3050, real hashrate, temperatures) | **Not tested.** The test machine has no GPU and can't install pyopencl. Run `INSTALL_GPU_SUPPORT.bat` on your PC: it detects the GPU and self-tests the kernel on it. Then mine with `3_START_NODE_AND_GPU_MINE.bat` and watch the dashboard. GPU hashrate is unknown until it runs on your card. |
+| v1.4.0 live (CPU miner, since removed): dashboard START/STOP through the node (start, double-start ignored, stop, restart, all worker processes cleaned up); remote PCs blocked from controlling the miner; `--mine` autostart; dashboard opened in Chrome with live charts, hover tooltips, block feed, confetti/pop-up on found blocks, no page errors, no overflow at phone width; console miner with the new logging | **Pass** (Linux) |
+| v1.4.0 **minimised-window fixes** (QuickEdit off, power-throttling opt-out, stay-awake) | **Not tested on Windows.** These use Windows-only system calls, so they couldn't run on the Linux test machine. There they're confirmed to do nothing safely. On top of that, mining no longer waits on the console window at all. Please confirm on your PC: start mining, minimise everything for 10 minutes, then check that blocks kept coming on the dashboard. |
+| Live mainnet run (v1.0.0 rules, 60-second blocks, with the CPU miner that was removed in v1.7.0): 2 nodes, real miner (~1,130 H/s on 2 CPU threads), blocks mined, nodes syncing, wallet send confirmed across nodes, balances correct to the blush | **Pass** (Linux) |
+| Live checks of v1 versions: 10,000 SHAME blocks (v1 rules); node refuses to start without a developer address; wallets created and loaded in chosen folders; short and mismatched passwords refused; wrong password refused on send; correct password sends | **Pass** (Linux) |
+| Live run up to block 120 on real mainnet difficulty (developer fee on the live network) | Not yet run. It takes about an hour. Covered by the automated tests. |
+| Wallet Manager **window** | **Not tested.** The test machine has no window toolkit, so the window has only been checked to compile. Windows Python includes it. The text menu has been tested. |
+| **Windows 11 / your own PCs** | **Not yet tested.** Run it on your own machines before sharing it. |
+
+<!-- /DEV-ONLY -->
+
+<!-- DEV-ONLY -->
+## Free website and getting noticed (Bruce)
+
+The project includes the SHAME COIN website in `docs/index.html`. **GitHub Pages hosts it for free: no money,
+no card, no domain needed.**
+
+1. Upload the GitHub public edition to the official repository (brucebogue35-web/ABSOLUTE-NEW-SHAMECOIN) as usual. It includes the `docs` folder.
+2. On the repository page: **Settings → Pages**. Under **Build and deployment → Branch**, choose **main** and
+   the **/docs** folder, then click **Save**.
+3. After a minute or two the site is live at **`https://YOUR-USERNAME.github.io/SHAMECOIN/`**. It finds your
+   repository by itself, so the Download buttons and the live GitHub stats (release downloads and stars) work
+   with no editing.
+4. Optional free visitor counter: sign up at goatcounter.com (skip it if it asks for a card), choose a code
+   such as `shamecoin`, and turn on the setting that allows a public visitor counter. Then put the code in
+   `docs/index.html` at `const GOATCOUNTER = "";` and upload that file again.
+
+Get noticed for free:
+* **Repository:** add a description, the website address (gear next to **About**), and topics such as
+  `cryptocurrency`, `proof-of-work`, `gpu-mining`, `opencl`, `blockchain`.
+* **Release:** attach the signed ZIP to a GitHub Release so downloads are counted.
+* **Search engines:** add the github.io address in Google Search Console and Bing Webmaster Tools (both
+  free), using the "HTML tag" verification. They give you a `<meta>` line to paste into the `<head>` of
+  `docs/index.html`.
+* **Communities:** post an announcement on BitcoinTalk (*Altcoin Announcements* board), and share it in
+  GPU-mining forums, subreddits and Discord or Telegram groups, following each one's rules on self-promotion.
+* **Show it working:** a short screen recording of your RTX 3050 mining SHAME is the most convincing post.
+* **Watch for scams:** new coin developers get offers of paid "listings", "promotion" or "investment".
+  Never pay up front, and never share your wallet file, password or private key.
+<!-- /DEV-ONLY -->
 
 ## 13. Before going public
 
@@ -627,6 +761,45 @@ This version is fine for a private network with friends. Before listing it on ex
 put money in, get an independent security review. The node API has no rate limiting, and peer sync is simple
 rather than hardened against hostile peers. Tell miners about the developer fees up front. They're in this
 README and on the dashboard.
+
+
+<!-- DEV-ONLY -->
+## 14. Uploading to GitHub (Bruce)
+
+The project is ready to upload: `.gitignore` keeps wallets, `settings.json` and blockchain data out, and
+`.gitattributes` keeps every file byte-for-byte identical so the fingerprints and your signature stay valid.
+
+1. **Sign the release first:** run `SIGN_RELEASE_BRUCE_ONLY.bat` with the wallet for
+   `SNfysp4WSaTty3yTqnMvhpgpaWzbAqcrv9`. This updates `CHECKSUMS.txt` and creates `RELEASE_SIGNATURE.json`.
+2. **Check nothing private is in the folder:** there should be no `wallets` folder, `settings.json` or `data`
+   folder, though `.gitignore` would skip them anyway.
+3. **The repository:** the official one is **brucebogue35-web/ABSOLUTE-NEW-SHAMECOIN**
+   (https://github.com/brucebogue35-web/ABSOLUTE-NEW-SHAMECOIN). If you ever make a new one, don't tick
+   "Add a README", ".gitignore" or "license" (this project already has them).
+4. **Upload** using one of these:
+   * **Website:** on the new empty repository, click **uploading an existing file**, drag in everything inside
+     the `SHAMECOIN` folder (including the `.github` folder), then **Commit changes**. Hidden files that start
+     with a dot, like `.gitignore`, may not show in File Explorer. Turn on **View → Show → Hidden items** so
+     they're included.
+   * **Git (Git for Windows):**
+     ```
+     cd path\to\SHAMECOIN
+     git init
+     git add .
+     git commit -m "SHAME COIN v4.0.1 by Bruce Bogue"
+     git branch -M main
+     git remote add origin https://github.com/brucebogue35-web/ABSOLUTE-NEW-SHAMECOIN.git
+     git push -u origin main
+     ```
+5. **Check the Actions tab:** the `tests` workflow runs the test suite on Windows and Linux and checks the
+   release fingerprints. A green tick means everything passed.
+6. **Optional:** on the repository's Security tab, turn on **Private vulnerability reporting** so people can
+   report problems privately (see `SECURITY.md`).
+
+After any later change: run the tests, sign again with `SIGN_RELEASE_BRUCE_ONLY.bat`, then commit. If you don't
+re-sign, the "Check release fingerprints" step on GitHub fails, which flags that the files no longer match the
+signed release.
+<!-- /DEV-ONLY -->
 
 ---
 SHAME COIN and SHAMEHASH © 2026 Bruce Bogue. MIT licence.

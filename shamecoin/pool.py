@@ -664,7 +664,7 @@ class Pool:
         self.log(f"[pool] pool wallet {self.address} | fee {self.cfg['fee_percent']}% | "
                  f"PPLNS window {self.cfg['pplns_factor']}x network difficulty | "
                  f"minimum payout {fmt(self.cfg['min_payout'])}")
-        if self.address == params.DEVELOPER_ADDRESS:
+        if self.address in (params.DEVELOPER_ADDRESS, params.GENESIS_DEVELOPER_ADDRESS):
             self.log("[pool] NOTE: the pool wallet is the developer wallet. It works, but a separate "
                      "pool wallet keeps pool money apart from your fees.")
         for msg in self.ledger.load_problems:

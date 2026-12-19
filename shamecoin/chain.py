@@ -18,7 +18,7 @@ class TamperedCopyError(SystemExit):
 
 def check_developer_lock(genesis, network):
     """Refuse to run a copy whose developer address / genesis has been changed."""
-    if genesis.txs[0].to != params.DEVELOPER_ADDRESS:
+    if genesis.txs[0].to != params.GENESIS_DEVELOPER_ADDRESS:
         raise TamperedCopyError("Genesis block does not pay the developer address. This copy is corrupt.")
     if network == "mainnet" and genesis.hash != params.MAINNET_GENESIS_HASH:
         raise TamperedCopyError(
@@ -446,7 +446,7 @@ class Blockchain:
             coinbases = [cb]
             owed = (dev + self.state.pending_fees + fees) if params.is_fee_payout_height(height) else 0
             if owed:
-                coinbases.append(Transaction("", params.DEVELOPER_ADDRESS, owed, 0, height,
+                coinbases.append(Transaction("", params.developer_address(height, self.network), owed, 0, height,
                                              f"hourly developer + network fees - {params.DEVELOPER}"))
             anc = self.window(self.tip.hash)
             from .core import median_time

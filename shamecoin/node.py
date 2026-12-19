@@ -108,7 +108,10 @@ class Node:
                     "halving_era": params.halving_era(c.height + 1),
                     "next_halving_height": params.next_halving_height(c.height + 1),
                     "owner": params.OWNER,
-                    "developer_address": params.DEVELOPER_ADDRESS,
+                    "developer_address": params.developer_address(c.height + 1, c.network),
+                    "new_developer_address": params.DEVELOPER_ADDRESS,
+                    "genesis_developer_address": params.GENESIS_DEVELOPER_ADDRESS,
+                    "developer_address_switch_height": params.DEVELOPER_ADDRESS_SWITCH_HEIGHT.get(c.network, 1),
                     "developer_address_locked": True,
                     "developer_fee_fmt": f"{fmt(params.DEV_FEE)} + all network fees, paid together every "
                                          f"{params.DEV_FEE_INTERVAL} blocks (about once an hour)",
@@ -310,7 +313,9 @@ class Node:
                  f"{params.DEVELOPER}")
         self.log(f"  algorithm : {params.ALGORITHM}")
         self.log(f"  genesis   : {self.chain.genesis.hash}")
-        self.log(f"  dev fees  : {params.DEVELOPER_ADDRESS} (locked in genesis)")
+        self.log(f"  dev fees  : {params.developer_address(self.chain.height + 1, self.chain.network)} "
+                 f"(new developer wallet {params.DEVELOPER_ADDRESS} from block "
+                 f"{params.DEVELOPER_ADDRESS_SWITCH_HEIGHT.get(self.chain.network, 1):,})")
         if getattr(self.chain, "old_network_file", None):
             self.log(f"  NOTE      : blocks from an older SHAME COIN network were moved aside to "
                      f"{os.path.basename(self.chain.old_network_file)}; this network starts from its own genesis")
@@ -408,9 +413,13 @@ class Node:
         with self.chain.lock:
             pending = self.chain.state.pending_fees
             height = self.chain.height
-            bal = self.chain.state.balance(params.DEVELOPER_ADDRESS)
-            imm = self.chain.state.immature_balance(params.DEVELOPER_ADDRESS)
-        return {"address": params.DEVELOPER_ADDRESS, "owner": params.OWNER, "locked": True,
+            addr = params.developer_address(height + 1, self.chain.network)
+            bal = self.chain.state.balance(addr)
+            imm = self.chain.state.immature_balance(addr)
+        return {"address": addr, "owner": params.OWNER, "locked": True,
+                "new_address": params.DEVELOPER_ADDRESS,
+                "genesis_address": params.GENESIS_DEVELOPER_ADDRESS,
+                "switch_height": params.DEVELOPER_ADDRESS_SWITCH_HEIGHT.get(self.chain.network, 1),
                 "dev_fee_fmt": fmt(params.DEV_FEE), "interval": params.DEV_FEE_INTERVAL,
                 "total": t["total"], "total_fmt": fmt(t["total"]),
                 "dev_fees_fmt": fmt(t["dev_fees"]), "network_fees_fmt": fmt(t["network_fees"]),

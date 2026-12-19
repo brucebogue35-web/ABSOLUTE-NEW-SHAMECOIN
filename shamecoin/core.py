@@ -159,7 +159,7 @@ class Block:
 
 def make_genesis(net: params.Network) -> Block:
     # Block 0 pays the developer address, locking it into the genesis block ID forever.
-    cb = Transaction("", params.DEVELOPER_ADDRESS, 0, 0, 0, params.GENESIS_MESSAGE)
+    cb = Transaction("", params.GENESIS_DEVELOPER_ADDRESS, 0, 0, 0, params.GENESIS_MESSAGE)
     b = Block(0, "00" * 32, params.GENESIS_TIMESTAMP, net.genesis_target, [cb])
     while int(b.hash, 16) > b.target:      # deterministic: same nonce every time
         b.nonce += 1
@@ -269,7 +269,7 @@ class State:
             if dev_tx is None:
                 raise ValidationError("developer fee payout missing")
             dev_tx.check_structure(network)
-            if (dev_tx.to != params.DEVELOPER_ADDRESS or dev_tx.amount != owed
+            if (dev_tx.to != params.developer_address(block.height, network) or dev_tx.amount != owed
                     or dev_tx.nonce != block.height):
                 raise ValidationError("developer fees wrong amount or paid to the wrong address")
             payouts.append((dev_tx.to, dev_tx.amount))
